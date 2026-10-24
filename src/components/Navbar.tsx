@@ -29,6 +29,7 @@ const MORE_LINKS = [
   { label: 'Watch Later', href: '/watchlater', icon: 'watchlater' },
   { label: 'History', href: '/history', icon: 'history' },
   { label: 'Status', href: '/status', icon: 'status' },
+  { label: 'Settings', href: '/settings', icon: 'settings' },
 ];
 
 const ALL_LINKS = [...PRIMARY_LINKS, ...MORE_LINKS];
@@ -107,6 +108,13 @@ function NavIcon({ name }: { name: string }) {
       return (
         <svg {...common}>
           <path d="M3 12h4l2-7 4 14 2-7h6" />
+        </svg>
+      );
+    case 'settings':
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" />
         </svg>
       );
     case 'chevron-down':
@@ -198,9 +206,6 @@ export function Navbar() {
               </Link>
             ))}
 
-            {/* "More" dropdown - everything outside the four core
-                content categories, kept out of the primary rail so it
-                doesn't grow unbounded as pages get added. */}
             <div className="relative" ref={moreRef}>
               <button
                 type="button"
@@ -248,11 +253,6 @@ export function Navbar() {
             <SearchDropdown />
           </Suspense>
 
-          {/* Desktop-only: on mobile these were unconditionally rendered
-              alongside the hamburger button, and with search also in
-              the row there wasn't enough space - the hamburger was
-              getting pushed off-screen. All three now live inside the
-              mobile menu panel instead (below) on small screens. */}
           <div className="hidden items-center gap-2 md:flex">
             <a
               href="/surprise"
@@ -292,12 +292,6 @@ export function Navbar() {
         </nav>
       </header>
 
-      {/* Backdrop - dims the page behind the mobile menu and gives it
-          somewhere to visually sit, instead of a flat list floating
-          directly under the nav. z-[60] - strictly above the fixed nav
-          (z-50) and any page-level sticky bars like the genre filter
-          row (z-40), which were previously the same z-index as this
-          menu and could render on top of it, blocking taps underneath. */}
       {menuOpen && (
         <div
           className="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm animate-fadeIn md:hidden"
@@ -342,9 +336,6 @@ export function Navbar() {
             </a>
           </div>
 
-          {/* Same "everything else" set as the desktop More dropdown,
-              just inline here since there's no room for a nested
-              dropdown inside the mobile panel. */}
           <div className="border-t border-glass-border p-2">
             <p className="px-4 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-ink-4">
               More
