@@ -1,26 +1,29 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { PLAYER_ACCENT } from '@/lib/brand';
 import { buildContinueWatching } from '@/lib/progress-client';
 import { ensureEntryMetadata, getEntry } from '@/lib/watch-progress';
-import { getActiveSubtitleLang } from '@/lib/profiles';
-import { PeachifyPlayer } from '@/components/PeachifyPlayer';
 import { CinemaOSPlayer } from '@/components/CinemaOSPlayer';
 import { VideasyPlayer } from '@/components/VideasyPlayer';
 import type { PeachifyEmbedTarget } from '@/peachify';
 
-type PlayerSource = 'peachify' | 'cinemaos' | 'videasy';
+// Peachify was removed - it stopped working. The src/peachify folder
+// is still used for its shared progress/embed-target TYPES, so it
+// stays; only the player itself is gone from this list.
+//
+// To add Vidstuck: add { id: 'vidstuck', label: 'Vidstuck' } to
+// PLAYERS, add 'vidstuck' to PlayerSource and loadPlayerPref, and add
+// a branch in the render below - needs its embed URL format first.
+type PlayerSource = 'cinemaos' | 'videasy';
 
 const STORAGE_KEY = 'tigerstream:player';
+const DEFAULT_PLAYER: PlayerSource = 'cinemaos';
 const SILENCE_TIMEOUT_MS = 12000;
 const STUCK_TIMEOUT_MS = 20000;
 const STUCK_EPSILON_SECONDS = 2;
 
 const PLAYERS: { id: PlayerSource; label: string }[] = [
-  { id: 'peachify', label: 'Peachify' },
   { id: 'cinemaos', label: 'CinemaOS' },
   { id: 'videasy', label: 'Videasy' },
 ];
@@ -30,13 +33,15 @@ function nextPlayer(current: PlayerSource): PlayerSource {
   return PLAYERS[(i + 1) % PLAYERS.length].id;
 }
 
+// A saved 'peachify' (or anything unrecognised) falls back to the
+// default instead of leaving someone on a player that no longer exists.
 function loadPlayerPref(): PlayerSource {
-  if (typeof window === 'undefined') return 'peachify';
+  if (typeof window === 'undefined') return DEFAULT_PLAYER;
   try {
     const val = localStorage.getItem(STORAGE_KEY);
-    if (val === 'cinemaos' || val === 'peachify' || val === 'videasy') return val;
+    if (val === 'cinemaos' || val === 'videasy') return val;
   } catch {}
-  return 'peachify';
+  return DEFAULT_PLAYER;
 }
 
 function savePlayerPref(source: PlayerSource) {
@@ -141,11 +146,7 @@ function ReportBrokenButton({
         >
           {sending ? 'Sending...' : 'Yes, report it'}
         </button>
-        <button
-          type="button"
-          onClick={() => setOpen(false)}
-          className="text-ink-4 hover:text-ink-2"
-        >
+        <button type="button" onClick={() => setOpen(false)} className="text-ink-4 hover:text-ink-2">
           Cancel
         </button>
       </div>
@@ -175,20 +176,17 @@ export function WatchLayout({
   nextHref,
   nextLabel = 'Next episode',
 }: WatchLayoutProps) {
-  const router = useRouter();
   const [progressSynced, setProgressSynced] = useState(false);
-  const [playerSource, setPlayerSource] = useState<PlayerSource>('peachify');
+  const [playerSource, setPlayerSource] = useState<PlayerSource>(DEFAULT_PLAYER);
   const [errorKey, setErrorKey] = useState(0);
   const [stalled, setStalled] = useState(false);
   const [stalledReason, setStalledReason] = useState<'silent' | 'stuck'>('silent');
-  const [subtitleLang, setSubtitleLang] = useState('English');
   const silenceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stuckTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const firstSeenWatched = useRef<number | null>(null);
 
   useEffect(() => {
     setPlayerSource(loadPlayerPref());
-    setSubtitleLang(getActiveSubtitleLang());
   }, []);
 
   const clearTimers = () => {
@@ -273,10 +271,7 @@ export function WatchLayout({
       <div className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <Link
-              href={backHref}
-              className="text-sm text-white/50 transition hover:text-white"
-            >
+            <Link href={backHref} className="text-sm text-white/50 transition hover:text-white">
               ← Back
             </Link>
             <h1 className="font-display mt-1 text-xl font-semibold text-white md:text-2xl">
@@ -333,34 +328,7 @@ export function WatchLayout({
         )}
 
         <PlayerErrorBoundary key={`${playerSource}-${errorKey}`}>
-          {playerSource === 'peachify' ? (
-            <PeachifyPlayer
-              target={{
-                ...target,
-                options: {
-                  accent: PLAYER_ACCENT,
-                  // Confirmed Peachify embed option - reflects the
-                  // active profile's subtitle preference (see
-                  // @/lib/profiles' getActiveSubtitleLang). CinemaOS
-                  // and Videasy don't have a confirmed equivalent
-                  // param, so this only applies to Peachify for now.
-                  sub: subtitleLang,
-                  autoNext: target.type === 'tv',
-                  showNextBtn: true,
-                  ...target.options,
-                },
-              }}
-              autoResume
-              onMediaData={onMediaData}
-              onPlayerEvent={(e) => {
-                markAlive();
-                if (e.event === 'ended' && nextHref) {
-                  router.push(nextHref);
-                }
-              }}
-              className="overflow-hidden rounded-2xl shadow-2xl ring-1 ring-white/10"
-            />
-          ) : playerSource === 'cinemaos' ? (
+          {playerSource === 'cinemaos' ? (
             <CinemaOSPlayer
               type={target.type}
               mediaId={target.mediaId}
