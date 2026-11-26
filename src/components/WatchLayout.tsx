@@ -4,26 +4,27 @@ import Link from 'next/link';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { buildContinueWatching } from '@/lib/progress-client';
 import { ensureEntryMetadata, getEntry } from '@/lib/watch-progress';
+import { VidstuckPlayer } from '@/components/VidstuckPlayer';
 import { CinemaOSPlayer } from '@/components/CinemaOSPlayer';
 import { VideasyPlayer } from '@/components/VideasyPlayer';
+import { getActiveSubtitleLang } from '@/lib/profiles';
 import type { PeachifyEmbedTarget } from '@/peachify';
 
 // Peachify was removed - it stopped working. The src/peachify folder
 // is still used for its shared progress/embed-target TYPES, so it
 // stays; only the player itself is gone from this list.
 //
-// To add Vidstuck: add { id: 'vidstuck', label: 'Vidstuck' } to
-// PLAYERS, add 'vidstuck' to PlayerSource and loadPlayerPref, and add
-// a branch in the render below - needs its embed URL format first.
-type PlayerSource = 'cinemaos' | 'videasy';
+// Vidstuck replaces it as the default player.
+type PlayerSource = 'vidstuck' | 'cinemaos' | 'videasy';
 
 const STORAGE_KEY = 'tigerstream:player';
-const DEFAULT_PLAYER: PlayerSource = 'cinemaos';
+const DEFAULT_PLAYER: PlayerSource = 'vidstuck';
 const SILENCE_TIMEOUT_MS = 12000;
 const STUCK_TIMEOUT_MS = 20000;
 const STUCK_EPSILON_SECONDS = 2;
 
 const PLAYERS: { id: PlayerSource; label: string }[] = [
+  { id: 'vidstuck', label: 'Vidstuck' },
   { id: 'cinemaos', label: 'CinemaOS' },
   { id: 'videasy', label: 'Videasy' },
 ];
@@ -39,7 +40,7 @@ function loadPlayerPref(): PlayerSource {
   if (typeof window === 'undefined') return DEFAULT_PLAYER;
   try {
     const val = localStorage.getItem(STORAGE_KEY);
-    if (val === 'cinemaos' || val === 'videasy') return val;
+    if (val === 'vidstuck' || val === 'cinemaos' || val === 'videasy') return val;
   } catch {}
   return DEFAULT_PLAYER;
 }
@@ -178,6 +179,7 @@ export function WatchLayout({
 }: WatchLayoutProps) {
   const [progressSynced, setProgressSynced] = useState(false);
   const [playerSource, setPlayerSource] = useState<PlayerSource>(DEFAULT_PLAYER);
+  const [subtitleLang, setSubtitleLang] = useState('English');
   const [errorKey, setErrorKey] = useState(0);
   const [stalled, setStalled] = useState(false);
   const [stalledReason, setStalledReason] = useState<'silent' | 'stuck'>('silent');
@@ -187,6 +189,7 @@ export function WatchLayout({
 
   useEffect(() => {
     setPlayerSource(loadPlayerPref());
+    setSubtitleLang(getActiveSubtitleLang());
   }, []);
 
   const clearTimers = () => {
@@ -328,7 +331,19 @@ export function WatchLayout({
         )}
 
         <PlayerErrorBoundary key={`${playerSource}-${errorKey}`}>
-          {playerSource === 'cinemaos' ? (
+          {playerSource === 'vidstuck' ? (
+            <VidstuckPlayer
+              type={target.type}
+              mediaId={target.mediaId}
+              season={target.type === 'tv' ? target.season : undefined}
+              episode={target.type === 'tv' ? target.episode : undefined}
+              title={title}
+              posterPath={posterPath}
+              subtitleLang={subtitleLang}
+              autoResume
+              onMediaData={onMediaData}
+            />
+          ) : playerSource === 'cinemaos' ? (
             <CinemaOSPlayer
               type={target.type}
               mediaId={target.mediaId}
