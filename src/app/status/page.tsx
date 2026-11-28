@@ -1,53 +1,121 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
-interface CheckResult {
+type State = 'up' | 'down' | 'unconfigured';
+
+interface Check {
   name: string;
-  ok: boolean;
+  group: 'core' | 'player';
+  state: State;
   ms: number;
-  detail?: string;
+  detail: string;
 }
 
-interface HealthResponse {
-  status: 'ok' | 'degraded';
+interface Health {
+  status: 'ok' | 'degraded' | 'down';
   checkedAt: string;
-  checks: CheckResult[];
+  checks: Check[];
+}
+
+const BANNER = {
+  ok: {
+    text: 'All systems operational',
+    box: 'border-green-500/20 bg-green-500/10',
+    dot: 'bg-green-400',
+    label: 'text-green-300',
+  },
+  degraded: {
+    text: 'Tigerstream is up, but some players are unreachable',
+    box: 'border-amber-500/20 bg-amber-500/10',
+    dot: 'bg-amber-400',
+    label: 'text-amber-300',
+  },
+  down: {
+    text: 'Tigerstream is having trouble',
+    box: 'border-red-500/20 bg-red-500/10',
+    dot: 'bg-red-400',
+    label: 'text-red-300',
+  },
+} as const;
+
+const DOT: Record<State, string> = {
+  up: 'bg-green-400',
+  down: 'bg-red-400',
+  unconfigured: 'bg-white/30',
+};
+
+function Group({ title, note, checks }: { title: string; note?: string; checks: Check[] }) {
+  if (checks.length === 0) return null;
+  return (
+    <section className="mb-6">
+      <h2 className="mb-1 text-sm font-semibold uppercase tracking-wide text-ink-3">{title}</h2>
+      {note && <p className="mb-3 text-xs text-ink-4">{note}</p>}
+      <ul className="space-y-2">
+        {checks.map((c) => (
+          <li
+            key={c.name}
+            className="flex items-center justify-between rounded-xl border border-glass-border bg-white/[0.03] px-4 py-3"
+          >
+            <div className="flex items-center gap-3">
+              <span className={`h-2 w-2 shrink-0 rounded-full ${DOT[c.state]}`} />
+              <span className="text-sm font-medium text-white">{c.name}</span>
+            </div>
+            <div className="text-right">
+              <p className="text-xs text-ink-3">{c.detail}</p>
+              {c.state !== 'unconfigured' && <p className="text-[11px] text-ink-4">{c.ms}ms</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }
 
 export default function StatusPage() {
-  const [data, setData] = useState<HealthResponse | null>(null);
+  const [data, setData] = useState<Health | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+  const [failed, setFailed] = useState(false);
 
-  const load = () => {
+  const load = useCallback(async (signal?: AbortSignal) => {
     setLoading(true);
-    setError(false);
-    fetch('/api/health', { cache: 'no-store' })
-      .then((res) => res.json())
-      .then(setData)
-      .catch(() => setError(true))
-      .finally(() => setLoading(false));
-  };
+    try {
+      const res = await fetch('/api/health', { cache: 'no-store', signal });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      setData(await res.json());
+      setFailed(false);
+    } catch (err) {
+      if ((err as Error).name === 'AbortError') return;
+      setFailed(true);
+    } finally {
+      if (!signal?.aborted) setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    load();
-    const interval = setInterval(load, 60000);
-    return () => clearInterval(interval);
-  }, []);
+    const controller = new AbortController();
+    load(controller.signal);
+    const interval = setInterval(() => load(controller.signal), 60000);
+    return () => {
+      controller.abort();
+      clearInterval(interval);
+    };
+  }, [load]);
+
+  const banner = data ? BANNER[data.status] : null;
 
   return (
     <div className="mx-auto max-w-2xl px-4 pb-16 pt-24 sm:px-6">
-      <div className="mb-8 flex items-center justify-between">
+      <div className="mb-8 flex items-start justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-bold">Status</h1>
           <p className="mt-1 text-sm text-ink-3">
-            Live checks against the services Tigerstream depends on. Refreshes every minute.
+            Live checks on the services Tigerstream depends on. Refreshes every minute.
           </p>
         </div>
         <button
           type="button"
-          onClick={load}
+          onClick={() => load()}
           disabled={loading}
           className="shrink-0 rounded-full border border-glass-border bg-white/5 px-4 py-2 text-xs font-medium text-ink-2 transition hover:bg-white/10 hover:text-white disabled:opacity-50"
         >
@@ -55,58 +123,47 @@ export default function StatusPage() {
         </button>
       </div>
 
-      {error && (
-        <p className="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300">
-          Couldn't reach the health check endpoint itself.
+      {failed && !data && (
+        <p className="mb-6 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+          Couldn&apos;t run the status check. Press Refresh to try again.
         </p>
       )}
 
-      {data && (
+      {!data && !failed && (
+        <div className="space-y-2">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <div key={i} className="skeleton-shimmer h-14 rounded-xl" />
+          ))}
+        </div>
+      )}
+
+      {data && banner && (
         <>
-          <div
-            className={`mb-6 flex items-center gap-3 rounded-2xl border px-4 py-3 ${
-              data.status === 'ok'
-                ? 'border-green-500/20 bg-green-500/10'
-                : 'border-amber-500/20 bg-amber-500/10'
-            }`}
-          >
-            <span
-              className={`h-2.5 w-2.5 shrink-0 rounded-full ${
-                data.status === 'ok' ? 'bg-green-400' : 'bg-amber-400'
-              }`}
-            />
-            <p className={`text-sm font-medium ${data.status === 'ok' ? 'text-green-300' : 'text-amber-300'}`}>
-              {data.status === 'ok' ? 'All systems operational' : 'Some services are having trouble'}
-            </p>
+          <div className={`mb-6 flex items-center gap-3 rounded-2xl border px-4 py-3 ${banner.box}`}>
+            <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${banner.dot}`} />
+            <p className={`text-sm font-medium ${banner.label}`}>{banner.text}</p>
           </div>
 
-          <ul className="space-y-2">
-            {data.checks.map((c) => (
-              <li
-                key={c.name}
-                className="flex items-center justify-between rounded-xl border border-glass-border bg-white/[0.03] px-4 py-3"
-              >
-                <div className="flex items-center gap-3">
-                  <span className={`h-2 w-2 shrink-0 rounded-full ${c.ok ? 'bg-green-400' : 'bg-red-400'}`} />
-                  <span className="text-sm font-medium text-white">{c.name}</span>
-                </div>
-                <div className="text-right">
-                  <p className="text-xs text-ink-3">{c.detail}</p>
-                  <p className="text-[11px] text-ink-4">{c.ms}ms</p>
-                </div>
-              </li>
-            ))}
-          </ul>
+          <Group
+            title="Core services"
+            checks={data.checks.filter((c) => c.group === 'core')}
+          />
+          <Group
+            title="Players"
+            note="Green means the player's site is answering, not that a specific title will play."
+            checks={data.checks.filter((c) => c.group === 'player')}
+          />
 
-          <p className="mt-6 text-center text-xs text-ink-4">
+          <p className="mt-2 text-center text-xs text-ink-4">
             Last checked {new Date(data.checkedAt).toLocaleTimeString()}
+            {failed && ' - latest refresh failed, showing the previous result'}
           </p>
         </>
       )}
 
       <p className="mt-10 text-center text-xs text-ink-4">
-        A red Peachify/CinemaOS/Videasy check means that source is down upstream, not
-        something wrong with Tigerstream itself.
+        If a player shows red, that source is down on its end. Switch to another player on the
+        watch page.
       </p>
     </div>
   );
