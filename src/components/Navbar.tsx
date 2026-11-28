@@ -19,10 +19,8 @@ const PRIMARY_LINKS = [
   { label: 'Sports', href: '/sports', icon: 'trophy' },
 ];
 
-// Everything else - tucked into the "More" dropdown on desktop so the
-// primary rail doesn't get crowded as the site grows. All shown
-// together with PRIMARY_LINKS in the single mobile menu panel, since
-// there's no room for a nested dropdown there anyway.
+// Everything else - tucked into the "More" dropdown on desktop. All
+// shown together with PRIMARY_LINKS in the single mobile menu panel.
 const MORE_LINKS = [
   { label: 'Genres', href: '/genres', icon: 'grid' },
   { label: 'My List', href: '/favorites', icon: 'bookmark' },
@@ -132,6 +130,7 @@ export function Navbar() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
 
   const isWatch =
@@ -152,8 +151,16 @@ export function Navbar() {
 
   const moreActive = MORE_LINKS.some(({ href }) => isActive(href));
 
-  // Close the "More" dropdown on an outside click, same pattern
-  // AuthButton's account menu already uses.
+  // The bar sits clear over the hero artwork at the top of a page and
+  // turns solid once you scroll, so it never fights the poster art.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Close the "More" dropdown on an outside click.
   useEffect(() => {
     if (!moreOpen) return;
     const onClick = (e: MouseEvent) => {
@@ -165,44 +172,45 @@ export function Navbar() {
     return () => document.removeEventListener('mousedown', onClick);
   }, [moreOpen]);
 
+  const solid = isWatch || scrolled;
+
   return (
     <>
       {/*
         Fixed, deterministic height (h-16 = 4rem) - several pages use
         `sticky top-16` for their own filter bars to sit flush under
-        the nav. When this height was implicit (padding-driven, varying
-        across redesign passes) those sticky offsets drifted out of
-        sync and left a visible gap where page content peeked through.
-        Keeping this explicit is what keeps that seam from coming back.
+        the nav. Keep this explicit so that seam never comes back.
+        The bar is a floating glass pill; it gets the stronger glass
+        once you scroll. Lite Mode flattens it to a solid fill.
       */}
       <header
-        className={`fixed inset-x-0 top-0 z-50 h-16 border-b border-glass-border bg-surface/60 backdrop-blur-md transition-colors ${
-          isWatch
-            ? 'bg-surface/80 backdrop-blur-md'
-            : 'bg-gradient-to-b from-black/60 to-transparent'
-        }`}
+        className="fixed inset-x-0 top-0 z-50 h-16 px-3 pt-2 sm:px-6"
       >
-        <nav className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6">
+        <nav
+          className={`${solid ? 'glass-strong' : 'glass'} mx-auto flex h-12 max-w-7xl items-center gap-4 rounded-full px-4 transition-colors duration-300 sm:px-5`}
+        >
           <Link
             href="/"
             aria-label={`${SITE_NAME} home`}
-            className="font-display shrink-0 text-xl font-medium tracking-tight"
+            className="font-display flex shrink-0 items-center gap-2 text-xl font-bold tracking-tight text-ink-1"
           >
-            Tiger<span className="text-accent">Stream</span>
+            <span className="h-2.5 w-2.5 rounded-full bg-accent shadow-glow" aria-hidden="true" />
+            TigerStream
           </Link>
 
-          <div className="hidden items-center gap-1 md:flex">
+          <div className="ml-2 hidden items-center gap-1 md:flex">
             {PRIMARY_LINKS.map(({ label, href }) => (
               <Link
                 key={href}
                 href={href}
-                className={`rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${
-                  isActive(href)
-                    ? 'bg-accent/15 text-accent'
-                    : 'text-ink-2 hover:bg-white/[0.06] hover:text-white'
+                className={`relative px-3 py-2 text-sm font-medium transition-colors ${
+                  isActive(href) ? 'text-ink-1' : 'text-ink-3 hover:text-ink-1'
                 }`}
               >
                 {label}
+                {isActive(href) && (
+                  <span className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-accent" />
+                )}
               </Link>
             ))}
 
@@ -211,29 +219,30 @@ export function Navbar() {
                 type="button"
                 onClick={() => setMoreOpen((o) => !o)}
                 aria-expanded={moreOpen}
-                className={`flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${
-                  moreActive
-                    ? 'bg-accent/15 text-accent'
-                    : 'text-ink-2 hover:bg-white/[0.06] hover:text-white'
+                className={`relative flex items-center gap-1 px-3 py-2 text-sm font-medium transition-colors ${
+                  moreActive ? 'text-ink-1' : 'text-ink-3 hover:text-ink-1'
                 }`}
               >
                 More
                 <span className={`transition-transform duration-200 ${moreOpen ? 'rotate-180' : ''}`}>
                   <NavIcon name="chevron-down" />
                 </span>
+                {moreActive && (
+                  <span className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-accent" />
+                )}
               </button>
 
               {moreOpen && (
-                <div className="animate-dropdown-in absolute left-0 top-full z-50 mt-2 w-52 overflow-hidden rounded-2xl border border-glass-border bg-surface/95 p-1.5 shadow-2xl backdrop-blur-xl">
+                <div className="animate-dropdown-in absolute left-0 top-full z-50 mt-2 w-52 overflow-hidden rounded-xl glass-strong p-1.5">
                   {MORE_LINKS.map(({ label, href, icon }) => (
                     <Link
                       key={href}
                       href={href}
                       onClick={() => setMoreOpen(false)}
-                      className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+                      className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                         isActive(href)
                           ? 'bg-accent/15 text-accent'
-                          : 'text-ink-2 hover:bg-white/[0.06] hover:text-white'
+                          : 'text-ink-2 hover:bg-white/[0.06] hover:text-ink-1'
                       }`}
                     >
                       <NavIcon name={icon} />
@@ -257,7 +266,7 @@ export function Navbar() {
             <a
               href="/surprise"
               title="Jump to a random trending pick"
-              className="flex h-9 items-center gap-1.5 rounded-full border border-glass-border bg-white/[0.04] px-3 text-xs font-medium text-ink-2 transition-colors hover:bg-accent/15 hover:text-accent"
+              className="flex h-9 items-center gap-1.5 rounded-full border border-glass-border bg-white/[0.04] px-3 text-xs font-medium text-ink-2 transition-colors hover:border-accent/40 hover:text-accent"
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <rect x="3" y="3" width="18" height="18" rx="4" />
@@ -267,7 +276,7 @@ export function Navbar() {
                 <circle cx="16" cy="16" r="1.2" fill="currentColor" stroke="none" />
                 <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none" />
               </svg>
-              <span className="hidden lg:inline">Surprise Me</span>
+              <span className="hidden lg:inline">Surprise me</span>
             </a>
 
             <LiteModeToggle />
@@ -279,7 +288,7 @@ export function Navbar() {
             aria-label="Toggle menu"
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((o) => !o)}
-            className="ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-2 transition hover:bg-white/[0.08] hover:text-white md:hidden"
+            className="ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-2 transition hover:bg-white/[0.08] hover:text-ink-1 md:hidden"
           >
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className={`h-5 w-5 transition-transform duration-200 ${menuOpen ? 'rotate-90' : ''}`}>
               {menuOpen ? (
@@ -294,14 +303,14 @@ export function Navbar() {
 
       {menuOpen && (
         <div
-          className="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm animate-fadeIn md:hidden"
+          className="fixed inset-0 z-[60] bg-black/60 animate-fadeIn md:hidden"
           onClick={() => setMenuOpen(false)}
           aria-hidden="true"
         />
       )}
 
       {menuOpen && (
-        <div className="fixed inset-x-3 top-[4.5rem] z-[60] max-h-[calc(100vh-6rem)] overflow-y-auto rounded-2xl border border-glass-border bg-surface-card/95 shadow-2xl backdrop-blur-md md:hidden">
+        <div className="fixed inset-x-3 top-[4.5rem] z-[60] max-h-[calc(100vh-6rem)] overflow-y-auto glass-strong rounded-2xl md:hidden">
           <div className="p-2">
             {PRIMARY_LINKS.map(({ label, href, icon }, i) => (
               <Link
@@ -309,10 +318,10 @@ export function Navbar() {
                 href={href}
                 onClick={() => setMenuOpen(false)}
                 style={{ animation: `heroRise 0.3s ease-out ${i * 0.03}s both` }}
-                className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-colors ${
+                className={`flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-colors ${
                   isActive(href)
                     ? 'bg-accent/15 text-accent'
-                    : 'text-ink-2 hover:bg-white/[0.06] hover:text-white'
+                    : 'text-ink-2 hover:bg-white/[0.06] hover:text-ink-1'
                 }`}
               >
                 <NavIcon name={icon} />
@@ -322,7 +331,7 @@ export function Navbar() {
             <a
               href="/surprise"
               onClick={() => setMenuOpen(false)}
-              className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-ink-2 transition hover:bg-white/[0.06] hover:text-white"
+              className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium text-ink-2 transition hover:bg-white/[0.06] hover:text-ink-1"
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 <rect x="3" y="3" width="18" height="18" rx="4" />
@@ -332,12 +341,12 @@ export function Navbar() {
                 <circle cx="16" cy="16" r="1.2" fill="currentColor" stroke="none" />
                 <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none" />
               </svg>
-              Surprise Me
+              Surprise me
             </a>
           </div>
 
           <div className="border-t border-glass-border p-2">
-            <p className="px-4 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-ink-4">
+            <p className="px-4 pb-1 pt-2 text-xs font-semibold text-ink-4">
               More
             </p>
             {MORE_LINKS.map(({ label, href, icon }) => (
@@ -345,10 +354,10 @@ export function Navbar() {
                 key={href}
                 href={href}
                 onClick={() => setMenuOpen(false)}
-                className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-colors ${
+                className={`flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-colors ${
                   isActive(href)
                     ? 'bg-accent/15 text-accent'
-                    : 'text-ink-2 hover:bg-white/[0.06] hover:text-white'
+                    : 'text-ink-2 hover:bg-white/[0.06] hover:text-ink-1'
                 }`}
               >
                 <NavIcon name={icon} />
