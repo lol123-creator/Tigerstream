@@ -12,29 +12,24 @@ html {
 }
 
 /*
-  Site-wide gradient backdrop (Raisin Black -> Midnight Blue), sized to
-  the actual full page height so the transition spreads across the
-  whole page rather than resolving within one screen's height.
-
-  Important: NOT background-attachment:fixed + background-size:cover.
-  That combination locks the gradient to exactly one viewport - since
-  Hero is opaque and covers almost that entire first screen, the
-  gradient would never show through until right at Hero's bottom edge,
-  and because it's pinned to the viewport, that boundary would already
-  be deep in the blue end. Everything below would then just be a frozen
-  flat color instead of a gradient. Letting html size normally (its box
-  naturally grows to the full document height once content overflows)
-  and NOT fixing attachment means the gradient spans the real page
-  length and scrolls normally with it.
+  Solid deep-navy ground. The previous theme used a full-page diagonal
+  gradient; a flat base is cheaper to paint and lets the poster art be
+  the only colour on screen. The soft blue light at the top of the
+  page lives in layout.tsx as one static fixed element.
 */
 html {
-  background: linear-gradient(135deg, #242124 0%, #003366 100%);
+  background: #0B1220;
   min-height: 100%;
 }
 
 body {
-  @apply text-white antialiased;
+  @apply text-ink-1 antialiased;
   background: transparent;
+}
+
+::selection {
+  background: rgba(127,184,217, 0.35);
+  color: #fff;
 }
 
 .scrollbar-hide {
@@ -82,7 +77,6 @@ body {
   animation: season-dropdown-in 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-
 @keyframes fadeSlide {
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
@@ -110,6 +104,13 @@ body {
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* Hero: slide timer. Fills the active segment over the auto-rotate
+   interval, so the progress bar and the rotation stay in step. */
+@keyframes heroProgress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
 /* Intro splash: wordmark reveal + underline draw-in */
 @keyframes introReveal {
   from { opacity: 0; transform: translateY(10px) scale(0.98); }
@@ -123,8 +124,7 @@ body {
 
 /* Scroll-reveal for grouped sections (e.g. genre tile groups) - the
    parent gets .reveal-group and toggles data-revealed via
-   IntersectionObserver; children stagger in by nth-child delay. Kept to
-   a handful of observed elements per page, not one per tile. */
+   IntersectionObserver; children stagger in by nth-child delay. */
 .reveal-group > * {
   opacity: 0;
   transform: translateY(14px);
@@ -156,16 +156,10 @@ body {
 
 /*
   Lite Mode - a manual kill-switch for weak devices/old browsers (e.g.
-  game console browsers like the PS4's, which have poor GPU compositing
-  and a slow JS engine). Toggled via LiteModeToggle.tsx, which sets
-  data-lite on <html> (also set synchronously in a blocking script in
-  layout.tsx's <head> so it applies before first paint, no flash).
-
-  This is a CSS-level override, not a rewrite of every component - it
-  strips the expensive stuff (backdrop-filter/blur, animations,
-  transitions, box-shadow, the color-grade filter on hero images)
-  globally with !important, which also overrides plain (non-important)
-  inline styles like Hero's Ken Burns animation.
+  game console browsers like the PS4's). Toggled via LiteModeToggle.tsx,
+  which sets data-lite on <html> (also set synchronously in a blocking
+  script in layout.tsx's <head> so it applies before first paint).
+  Strips the expensive stuff globally with !important.
 */
 html[data-lite='true'] * {
   animation: none !important;
@@ -179,22 +173,13 @@ html[data-lite='true'] * {
   -webkit-mask-image: none !important;
 }
 
-/* The animated ambient glow blobs and the film-grain-style ambient
-   glow behind heroes are purely decorative - hide them outright rather
-   than just freezing their animation, since the blur+opacity blending
-   itself is real compositing cost even when static. */
 html[data-lite='true'] .bg-ambient-glow,
 html[data-lite='true'] [data-lite-hide='true'] {
   display: none !important;
 }
 
-/* Ambient background animation - a soft glow layered on top of the
-   static base gradient (html's own background) rather than animating
-   that gradient directly. The base gradient is deliberately sized to
-   the full document height to fix an earlier seam bug (see the html
-   rule above); animating that same rule's size/position risked
-   reintroducing it. A separate fixed, low-opacity glow gives the
-   "living background" feel without touching that fix. */
+/* Kept for any component still referencing the old drifting-glow
+   keyframes; layout.tsx no longer uses them. */
 @keyframes gradientDrift1 {
   0%, 100% { transform: translate(-8%, -6%) scale(1); }
   50% { transform: translate(10%, 8%) scale(1.2); }
@@ -205,11 +190,8 @@ html[data-lite='true'] [data-lite-hide='true'] {
   50% { transform: translate(-10%, -6%) scale(1); }
 }
 
-/* Shimmer sweep for loading skeletons - reads as more "alive" than a
-   flat opacity pulse, without being gimmicky. A soft diagonal light
-   band moves across each skeleton block on a loop. Respects both the
-   prefers-reduced-motion rule and Lite Mode overrides above (both kill
-   all animations globally), so nothing extra is needed here for either. */
+/* Shimmer sweep for loading skeletons. Respects reduced-motion and
+   Lite Mode (both kill animations globally). */
 @keyframes shimmerSweep {
   0% { background-position: -150% 0; }
   100% { background-position: 150% 0; }
@@ -218,11 +200,60 @@ html[data-lite='true'] [data-lite-hide='true'] {
 .skeleton-shimmer {
   background: linear-gradient(
     100deg,
-    rgba(255, 255, 255, 0.04) 20%,
-    rgba(255, 255, 255, 0.09) 40%,
-    rgba(255, 255, 255, 0.09) 55%,
-    rgba(255, 255, 255, 0.04) 75%
+    rgba(159,184,214, 0.04) 20%,
+    rgba(159,184,214, 0.09) 40%,
+    rgba(159,184,214, 0.09) 55%,
+    rgba(159,184,214, 0.04) 75%
   );
   background-size: 250% 100%;
   animation: shimmerSweep 1.8s ease-in-out infinite;
+}
+
+/*
+  Glass. .glass is the standard frosted panel (nav, hero info panel,
+  chips, hover info); .glass-strong is the heavier one for menus and
+  modals. Both get a 1px top highlight so edges catch the light.
+  Lite Mode swaps them to a flat fill (backdrop-filter is already
+  stripped by the Lite Mode rule above).
+*/
+.glass,
+.glass-strong {
+  border: 1px solid rgba(159, 184, 214, 0.18);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 40px rgba(0, 0, 0, 0.35);
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.glass-strong {
+  background: rgba(255, 255, 255, 0.10);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+}
+
+html[data-lite='true'] .glass,
+html[data-lite='true'] .glass-strong {
+  background: #141D2E;
+}
+
+/*
+  Glass-clear: a much lighter pane for the hero title card. Barely any
+  fill and a gentle blur so the backdrop artwork shows through; the
+  left-side shade in Hero.tsx plus the text shadow keep it readable.
+*/
+.glass-clear {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(159, 184, 214, 0.14);
+  -webkit-backdrop-filter: blur(6px) saturate(140%);
+  backdrop-filter: blur(6px) saturate(140%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 40px rgba(0, 0, 0, 0.18);
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.5);
+}
+
+html[data-lite='true'] .glass-clear {
+  background: rgba(11, 18, 32, 0.6);
+  text-shadow: none;
 }
