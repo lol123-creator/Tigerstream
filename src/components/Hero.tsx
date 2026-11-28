@@ -58,7 +58,6 @@ export function Hero({ slides }: HeroProps) {
     return () => window.removeEventListener('keydown', onKey);
   }, [next, prev]);
 
-
   /* Preload adjacent slides after initial paint */
   useEffect(() => {
     if (slides.length <= 2) return;
@@ -85,31 +84,27 @@ export function Hero({ slides }: HeroProps) {
   const detailHref =
     item.type === 'movie' ? movieDetailHref(item.id) : tvDetailHref(item.id);
 
+  const dateStr = item.type === 'movie' ? item.release_date : item.first_air_date;
+  const rawYear = dateStr ? new Date(dateStr).getFullYear() : NaN;
+  const year = Number.isFinite(rawYear) ? rawYear : null;
+  const hasRating = typeof item.vote_average === 'number' && item.vote_average > 0;
+
   return (
     <section
-      className="group/hero relative min-h-[70vh] w-full overflow-hidden md:min-h-[85vh]"
+      className="group/hero relative min-h-[72vh] w-full overflow-hidden md:min-h-[88vh]"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
-      {/* Soft ambient glow - the signature touch for this direction,
-          restraint over a bold motif */}
-      <div className="pointer-events-none absolute inset-0 bg-ambient-glow" />
-
-      {/* Background slides (crossfade + gentle drift). Each slide's
-          mask-image fades the bottom ~18% to transparent - since this
-          section has no opaque background of its own, that reveals the
-          real page gradient underneath directly, which is what makes
-          the transition to the content below actually feel like a
-          blend instead of a hard-edged rectangle sitting on top of the
-          gradient. */}
+      {/* Backdrops crossfade. The bottom ~20% of each fades to
+          transparent so the artwork melts into the page below. */}
       {slides.map((s, i) => (
         <div
           key={s.item.id}
           className="absolute inset-0 overflow-hidden transition-opacity duration-700 ease-in-out"
           style={{
             opacity: i === current ? 1 : 0,
-            maskImage: 'linear-gradient(to bottom, black 0%, black 78%, transparent 100%)',
-            WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 78%, transparent 100%)',
+            maskImage: 'linear-gradient(to bottom, black 0%, black 80%, transparent 100%)',
+            WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 80%, transparent 100%)',
           }}
         >
           <div
@@ -122,7 +117,7 @@ export function Hero({ slides }: HeroProps) {
               fill
               priority={i === 0}
               className="object-cover object-top"
-              style={{ filter: 'saturate(1.7) contrast(1.2) brightness(1.08)' }}
+              style={{ filter: 'saturate(1.1) contrast(1.05)' }}
               sizes="100vw"
             />
           </div>
@@ -131,76 +126,66 @@ export function Hero({ slides }: HeroProps) {
             className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(to right, #242124 0%, rgba(36,33,36,0.6) 22%, rgba(36,33,36,0.15) 42%, transparent 58%)',
+                'linear-gradient(to right, #0B1220 0%, rgba(11,18,32,0.78) 24%, rgba(11,18,32,0.25) 46%, transparent 62%)',
             }}
           />
         </div>
       ))}
 
-      {/* Content - staggered entrance */}
-      <div className="relative mx-auto flex max-w-7xl flex-col justify-end px-4 pb-16 pt-32 sm:px-6 md:pb-24">
-        <div key={item.id}>
+      {/* Content - one staggered entrance per slide */}
+      <div className="relative mx-auto flex max-w-7xl flex-col justify-end px-4 pb-20 pt-32 sm:px-6 md:pb-28">
+        <div key={item.id} className="glass-clear max-w-2xl rounded-3xl p-6 md:p-10">
           <p
-            className="mb-2 inline-block rounded-full bg-accent/15 px-3 py-1 text-[11px] font-medium uppercase tracking-widest text-accent backdrop-blur-sm"
+            className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-accent"
             style={{ animation: 'heroRise 0.5s ease-out both' }}
           >
+            <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
             {badge}
           </p>
           <h1
-            className="font-display max-w-3xl text-4xl font-medium leading-[1.08] tracking-tight text-white md:text-6xl"
+            className="font-display text-5xl font-bold leading-[1.02] tracking-tight text-ink-1 md:text-7xl"
             style={{ animation: 'heroRise 0.55s ease-out 0.08s both' }}
           >
             {item.title}
           </h1>
-          {'tagline' in item && item.tagline && (
-            <p
-              className="mt-3 text-lg text-ink-2 italic"
-              style={{ animation: 'heroRise 0.5s ease-out 0.16s both' }}
-            >
-              {item.tagline}
-            </p>
-          )}
           <p
-            className="mt-4 max-w-xl text-sm leading-relaxed text-ink-2 md:text-base"
+            className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-2"
+            style={{ animation: 'heroRise 0.5s ease-out 0.16s both' }}
+          >
+            {hasRating && (
+              <span className="font-semibold text-accent">★ {item.vote_average.toFixed(1)}</span>
+            )}
+            {year && <span>{year}</span>}
+            <span>{item.type === 'movie' ? 'Movie' : 'TV series'}</span>
+            {item.genres.slice(0, 3).map((g) => (
+              <span key={g} className="text-ink-3">{g}</span>
+            ))}
+          </p>
+          <p
+            className="mt-5 max-w-xl text-base leading-relaxed text-ink-2"
             style={{ animation: 'heroRise 0.5s ease-out 0.22s both' }}
           >
-            {item.overview?.slice(0, 200)}{item.overview && item.overview.length > 200 ? '...' : ''}
+            {item.overview?.slice(0, 220)}{item.overview && item.overview.length > 220 ? '…' : ''}
           </p>
-          {item.genres.length > 0 && (
-            <div
-              className="mt-4 flex flex-wrap gap-2"
-              style={{ animation: 'heroRise 0.5s ease-out 0.28s both' }}
-            >
-              {item.genres.slice(0, 3).map((g) => (
-                <span
-                  key={g}
-                  className="rounded-full border border-glass-border bg-white/5 px-3 py-0.5 text-xs text-ink-2"
-                >
-                  {g}
-                </span>
-              ))}
-            </div>
-          )}
           <div
             className="mt-8 flex flex-wrap gap-3"
-            style={{ animation: 'heroRise 0.5s ease-out 0.34s both' }}
+            style={{ animation: 'heroRise 0.5s ease-out 0.3s both' }}
           >
             <Link
               href={watchHref}
-              className="inline-flex items-center gap-2 rounded-2xl bg-accent px-6 py-3 text-sm font-medium text-[#0A1F2B] shadow-lg shadow-accent/20 transition-all duration-200 hover:bg-accent-hover hover:shadow-glow-lg hover:scale-[1.02] active:scale-95"
+              className="inline-flex items-center gap-2 rounded-lg bg-accent px-7 py-3.5 text-sm font-semibold text-[#0A1F2B] transition hover:bg-accent-hover hover:shadow-glow-lg active:scale-95"
             >
               <PlayIcon />
-              Watch Now
+              Watch now
             </Link>
             <Link
               href={detailHref}
               onClick={storeReturnPath}
-              className="inline-flex items-center rounded-2xl border border-glass-border bg-white/[0.06] px-6 py-3 text-sm font-medium text-ink-1 backdrop-blur-xl transition-all duration-200 hover:bg-white/[0.12] hover:text-white hover:scale-[1.02] active:scale-95"
+              className="inline-flex items-center rounded-lg glass px-7 py-3.5 text-sm font-medium text-ink-1 transition hover:bg-white/15 active:scale-95"
             >
-              More Info
+              Details
             </Link>
           </div>
-
         </div>
       </div>
 
@@ -210,10 +195,10 @@ export function Hero({ slides }: HeroProps) {
           type="button"
           onClick={prev}
           aria-label="Previous slide"
-          className="absolute left-2 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 text-white shadow-lg backdrop-blur-md transition opacity-0 hover:opacity-100 group-hover/hero:opacity-100 md:left-6"
+          className="absolute left-2 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full glass text-white opacity-0 transition hover:bg-white/15 focus-visible:opacity-100 group-hover/hero:opacity-100 md:left-6"
         >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-            <path d="M15 18l-6-6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M15 18l-6-6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
       )}
@@ -224,27 +209,43 @@ export function Hero({ slides }: HeroProps) {
           type="button"
           onClick={next}
           aria-label="Next slide"
-          className="absolute right-2 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 text-white shadow-lg backdrop-blur-md transition opacity-0 hover:opacity-100 group-hover/hero:opacity-100 md:right-6"
+          className="absolute right-2 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full glass text-white opacity-0 transition hover:bg-white/15 focus-visible:opacity-100 group-hover/hero:opacity-100 md:right-6"
         >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-            <path d="M9 18l6-6-6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M9 18l6-6-6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
       )}
 
-      {/* Dot indicators */}
+      {/* Slide timer - one segment per slide. Finished slides are full,
+          the active one fills over AUTO_MS (and holds full while the
+          pointer is over the hero, matching the paused rotation). */}
       {slides.length > 1 && (
-        <div className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 gap-2 md:bottom-8">
+        <div className="absolute inset-x-0 bottom-7 z-20 mx-auto flex max-w-7xl gap-1.5 px-4 sm:px-6 md:bottom-10">
           {slides.map((s, i) => (
             <button
               key={s.item.id}
               type="button"
               onClick={() => goTo(i)}
               aria-label={`Go to slide ${i + 1}`}
-              className={`h-2 rounded-full transition-all duration-300 ${
-                i === current ? 'w-8 bg-accent' : 'w-2 bg-white/30 hover:bg-white/50'
-              }`}
-            />
+              aria-current={i === current}
+              className="group/seg h-5 w-10 md:w-14"
+            >
+              <span className="relative block h-[3px] w-full overflow-hidden rounded-full bg-white/20 transition group-hover/seg:bg-white/35">
+                {i < current && <span className="absolute inset-0 bg-accent" />}
+                {i === current && (
+                  <span
+                    key={`${current}-${hovered}`}
+                    className="absolute inset-0 origin-left bg-accent"
+                    style={
+                      hovered || slides.length <= 1
+                        ? undefined
+                        : { animation: `heroProgress ${AUTO_MS}ms linear forwards` }
+                    }
+                  />
+                )}
+              </span>
+            </button>
           ))}
         </div>
       )}
