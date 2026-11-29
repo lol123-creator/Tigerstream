@@ -134,7 +134,7 @@ export function Hero({ slides }: HeroProps) {
 
       {/* Content - one staggered entrance per slide */}
       <div className="relative mx-auto flex max-w-7xl flex-col justify-end px-4 pb-20 pt-32 sm:px-6 md:pb-28">
-        <div key={item.id} className="glass-clear max-w-2xl rounded-3xl p-6 md:p-10">
+        <div key={item.id} className="max-w-2xl [text-shadow:0_1px_14px_rgba(0,0,0,0.55)]">
           <p
             className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-accent"
             style={{ animation: 'heroRise 0.5s ease-out both' }}
