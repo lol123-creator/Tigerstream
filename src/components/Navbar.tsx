@@ -192,7 +192,7 @@ export function Navbar() {
           <Link
             href="/"
             aria-label={`${SITE_NAME} home`}
-            className="font-display flex shrink-0 items-center gap-2 text-xl font-bold tracking-tight text-ink-1"
+            className="font-brand flex shrink-0 items-center gap-2 text-[17px] font-semibold tracking-tight text-ink-1"
           >
             <span className="h-2.5 w-2.5 rounded-full bg-accent shadow-glow" aria-hidden="true" />
             TigerStream
