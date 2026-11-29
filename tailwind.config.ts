@@ -36,6 +36,7 @@ const config: Config = {
       fontFamily: {
         display: ['var(--font-bricolage)', 'system-ui', 'sans-serif'],
         sans: ['var(--font-inter)', 'system-ui', 'sans-serif'],
+        brand: ['var(--font-brand)', 'var(--font-bricolage)', 'system-ui', 'sans-serif'],
       },
       backgroundImage: {
         'hero-gradient': 'linear-gradient(to top, rgb(11,18,32) 0%, transparent 45%)',
