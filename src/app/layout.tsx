@@ -1,4 +1,4 @@
-import { Inter, Bricolage_Grotesque } from 'next/font/google';
+import { Inter, Bricolage_Grotesque, Unbounded } from 'next/font/google';
 import type { Metadata } from 'next';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
@@ -52,6 +52,14 @@ const bricolage = Bricolage_Grotesque({
   variable: '--font-bricolage',
 });
 
+// Wordmark face - wide, geometric and distinctive, used only for the
+// site name (nav + footer) so it reads as a logo, not as body text.
+const unbounded = Unbounded({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-brand',
+});
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -73,7 +81,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`min-h-screen font-sans ${inter.variable} ${bricolage.variable}`}>
+      <body className={`min-h-screen font-sans ${inter.variable} ${bricolage.variable} ${unbounded.variable}`}>
         {/* Static aurora: three soft pools of blue and violet light behind the glass panels - no
             animation, no blur filter, so it costs almost nothing to
             paint. Removed entirely in Lite Mode. */}
@@ -92,7 +100,7 @@ export default function RootLayout({
           <footer className="mt-16 glass border-x-0 border-b-0 py-12 text-sm text-ink-3">
             <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 md:grid-cols-[1fr_auto]">
               <div className="max-w-md">
-                <p className="font-display text-xl font-bold tracking-tight text-ink-1">
+                <p className="font-brand text-lg font-semibold tracking-tight text-ink-1">
                   {SITE_NAME}
                 </p>
                 <p className="mt-3 text-xs leading-relaxed text-ink-3">
