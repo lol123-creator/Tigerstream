@@ -6,6 +6,7 @@ import { useMemo, useCallback, useState, useEffect, useRef, lazy, Suspense } fro
 import { SITE_NAME } from '@/lib/brand';
 import { LiteModeToggle } from '@/components/LiteModeToggle';
 import { AuthButton } from '@/components/AuthButton';
+import { Logo } from '@/components/Logo';
 
 const SearchDropdown = lazy(() =>
   import('@/components/SearchDropdown').then((m) => ({ default: m.SearchDropdown }))
@@ -194,8 +195,7 @@ export function Navbar() {
             aria-label={`${SITE_NAME} home`}
             className="font-brand flex shrink-0 items-center gap-2 text-[17px] font-semibold tracking-tight text-ink-1"
           >
-            <span className="h-2.5 w-2.5 rounded-full bg-accent shadow-glow" aria-hidden="true" />
-            TigerStream
+            <Logo />
           </Link>
 
           <div className="ml-2 hidden items-center gap-1 md:flex">
