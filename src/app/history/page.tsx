@@ -34,7 +34,7 @@ export default function HistoryPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 pb-16 pt-24 sm:px-6">
-      <h1 className="font-display mb-2 text-3xl font-bold">Watch History</h1>
+      <h1 className="font-display mb-2 text-4xl font-bold tracking-tight md:text-5xl">Watch History</h1>
       <p className="mb-8 text-sm text-ink-3">
         {items === null
           ? 'Loading...'
@@ -44,7 +44,7 @@ export default function HistoryPage() {
       </p>
 
       {items && items.length === 0 && (
-        <div className="relative flex min-h-[35vh] flex-col items-center justify-center overflow-hidden rounded-2xl border border-glass-border bg-surface-card/40 px-6 text-center">
+        <div className="relative flex min-h-[35vh] flex-col items-center justify-center overflow-hidden rounded-2xl border border-glass-border glass px-6 text-center">
           <div className="pointer-events-none absolute inset-0 bg-ambient-glow opacity-60" />
           <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-accent/10 text-accent">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -69,7 +69,7 @@ export default function HistoryPage() {
           {items.map((item) => (
             <li
               key={`${item.type}-${item.id}`}
-              className="group flex items-center gap-4 rounded-2xl border border-glass-border bg-white/[0.03] p-2.5 backdrop-blur-sm transition hover:bg-white/[0.06]"
+              className="group flex items-center gap-4 rounded-2xl border border-glass-border bg-white/[0.03] p-2.5 transition hover:bg-white/[0.06]"
             >
               <Link
                 href={item.detailHref}

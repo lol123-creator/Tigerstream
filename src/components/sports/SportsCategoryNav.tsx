@@ -46,7 +46,7 @@ export function SportsCategoryNav({ categories, activeId }: SportsCategoryNavPro
     `shrink-0 rounded-full px-4 py-1.5 text-sm font-medium transition-all duration-200 ${
       active
         ? 'bg-accent text-[#0A1F2B] shadow-glow'
-        : 'border border-white/10 bg-white/[0.03] text-white/65 hover:border-accent/30 hover:bg-accent/10 hover:text-white'
+        : 'glass text-ink-2 hover:border-accent/40 hover:text-ink-1'
     }`;
 
   return (
@@ -56,7 +56,7 @@ export function SportsCategoryNav({ categories, activeId }: SportsCategoryNavPro
           type="button"
           onClick={() => scroll('left')}
           aria-label="Scroll categories left"
-          className="absolute left-0 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/10 bg-surface/90 text-white/80 shadow-lg backdrop-blur-md transition hover:border-accent/40 hover:text-accent"
+          className="absolute left-0 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-glass-border glass-strong text-ink-1 shadow-lg transition hover:border-accent/40 hover:text-accent"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M15 6l-6 6 6 6" />
@@ -68,7 +68,7 @@ export function SportsCategoryNav({ categories, activeId }: SportsCategoryNavPro
           type="button"
           onClick={() => scroll('right')}
           aria-label="Scroll categories right"
-          className="absolute right-0 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/10 bg-surface/90 text-white/80 shadow-lg backdrop-blur-md transition hover:border-accent/40 hover:text-accent"
+          className="absolute right-0 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-glass-border glass-strong text-ink-1 shadow-lg transition hover:border-accent/40 hover:text-accent"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M9 6l6 6-6 6" />
@@ -85,7 +85,7 @@ export function SportsCategoryNav({ categories, activeId }: SportsCategoryNavPro
         {categories.map((c) => (
           <Link key={c.id} href={sportsCategoryHref(c.id)} className={chipClass(activeId === c.id)}>
             {c.category}
-            <span className={`ml-1.5 text-xs ${activeId === c.id ? 'text-[#0A1F2B]/60' : 'text-white/35'}`}>
+            <span className={`ml-1.5 text-xs ${activeId === c.id ? 'text-[#0A1F2B]/60' : 'text-ink-4'}`}>
               ({c.streams.length})
             </span>
           </Link>

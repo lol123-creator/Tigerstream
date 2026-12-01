@@ -73,7 +73,7 @@ export function SeasonDropdown({ seasons, selectedSeasonNumber: selNum, onChange
         className={`group flex w-full items-center gap-3 rounded-xl border px-3 py-2 text-left transition-all duration-300 sm:w-72 ${
           open
             ? 'border-accent/50 bg-accent/5 shadow-lg shadow-accent/10'
-            : 'border-white/10 bg-white/[0.03] hover:border-white/20 hover:bg-white/[0.06]'
+            : 'border-glass-border bg-white/[0.03] hover:border-glass-border hover:bg-white/[0.06]'
         }`}
       >
         {/* Season poster thumbnail */}
@@ -93,17 +93,17 @@ export function SeasonDropdown({ seasons, selectedSeasonNumber: selNum, onChange
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="text-[10px] font-semibold uppercase tracking-widest text-white/35">Season</div>
+          <div className="text-[10px] font-semibold text-ink-4">Season</div>
           <div className="flex items-baseline gap-2">
             <span className="truncate text-sm font-semibold text-white">{selected?.name ?? 'Select season'}</span>
-            <span className="shrink-0 rounded-full bg-white/[0.06] px-2 py-0.5 text-[10px] font-medium text-white/40">
+            <span className="shrink-0 rounded-full bg-white/[0.06] px-2 py-0.5 text-[10px] font-medium text-ink-3">
               {selected?.episode_count ?? 0} ep
             </span>
           </div>
         </div>
         {/* Chevron */}
         <svg
-          className={`h-4 w-4 shrink-0 text-white/30 transition-transform duration-300 ${open ? 'rotate-180 text-accent' : ''}`}
+          className={`h-4 w-4 shrink-0 text-ink-4 transition-transform duration-300 ${open ? 'rotate-180 text-accent' : ''}`}
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -120,7 +120,7 @@ export function SeasonDropdown({ seasons, selectedSeasonNumber: selNum, onChange
           role="listbox"
           aria-label="Seasons"
           tabIndex={-1}
-          className="animate-season-dropdown absolute left-0 right-0 z-50 mt-2 origin-top overflow-hidden rounded-2xl border border-white/10 bg-surface-card/95 p-1.5 shadow-2xl shadow-black/70 backdrop-blur-xl sm:w-80"
+          className="animate-season-dropdown absolute left-0 right-0 z-50 mt-2 origin-top overflow-hidden rounded-2xl border border-glass-border glass-strong p-1.5 shadow-2xl shadow-black/70 sm:w-80"
         >
           {seasons.map((season, idx) => {
             const isSel = season.season_number === selNum;
@@ -150,7 +150,7 @@ export function SeasonDropdown({ seasons, selectedSeasonNumber: selNum, onChange
                         className="object-cover"
                       />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center text-xs font-bold text-white/20">
+                      <div className="flex h-full w-full items-center justify-center text-xs font-bold text-ink-4">
                         {season.season_number}
                       </div>
                     )}
@@ -161,13 +161,13 @@ export function SeasonDropdown({ seasons, selectedSeasonNumber: selNum, onChange
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className={`text-sm font-medium leading-tight ${
-                      isSel ? 'text-accent' : 'text-white/90'
+                      isSel ? 'text-accent' : 'text-ink-1'
                     }`}>{season.name}</div>
-                    <div className="mt-0.5 flex items-center gap-2 text-xs text-white/35">
+                    <div className="mt-0.5 flex items-center gap-2 text-xs text-ink-4">
                       <span>{season.episode_count} episode{season.episode_count !== 1 ? 's' : ''}</span>
                       {season.air_date && (
                         <>
-                          <span className="text-white/15">·</span>
+                          <span className="text-ink-4">·</span>
                           <span>{season.air_date.slice(0, 4)}</span>
                         </>
                       )}

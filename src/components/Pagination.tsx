@@ -28,8 +28,8 @@ export function Pagination({ currentPage, totalPages, buildHref }: PaginationPro
   const btnBase =
     'flex h-9 min-w-[2.25rem] items-center justify-center rounded-full border px-3.5 text-sm font-medium transition-all duration-200';
   const active = 'border-accent bg-accent text-[#0A1F2B] shadow-glow';
-  const inactive = 'border-white/10 bg-white/[0.04] text-white/65 hover:border-accent/30 hover:bg-accent/10 hover:text-white';
-  const disabled = 'border-white/5 bg-white/[0.02] text-white/15 cursor-not-allowed pointer-events-none';
+  const inactive = 'glass text-ink-2 hover:border-accent/40 hover:text-ink-1';
+  const disabled = 'border-line bg-white/[0.02] text-ink-4 cursor-not-allowed pointer-events-none';
 
   return (
     <nav
@@ -55,7 +55,7 @@ export function Pagination({ currentPage, totalPages, buildHref }: PaginationPro
       <div className="flex flex-wrap items-center gap-1.5">
         {pages.map((p, i) =>
           p === 'ellipsis' ? (
-            <span key={`ellipsis-${i}`} className="px-1 text-white/25 select-none">
+            <span key={`ellipsis-${i}`} className="px-1 text-ink-4 select-none">
               …
             </span>
           ) : (

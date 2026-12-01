@@ -12,6 +12,8 @@ interface ScrollRowProps {
   title: string;
   children: ReactNode;
   className?: string;
+  /** Optional controls (e.g. genre chips) shown between the header and the row. */
+  toolbar?: ReactNode;
 }
 
 function ChevronLeft() {
@@ -37,7 +39,7 @@ function ChevronRight() {
 // intentional drags quickly while giving normal clicks enough slack.
 const DRAG_THRESHOLD = 10;
 
-export function ScrollRow({ title, children, className }: ScrollRowProps) {
+export function ScrollRow({ title, children, className, toolbar }: ScrollRowProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -205,22 +207,24 @@ export function ScrollRow({ title, children, className }: ScrollRowProps) {
   return (
     <section className={className ?? 'mb-10'}>
       <div className="mb-4 flex items-center justify-between gap-4 px-4 sm:px-6">
-        <h2 className="text-lg font-semibold text-white md:text-xl">{title}</h2>
+        <h2 className="font-display text-xl font-bold tracking-tight text-ink-1 md:text-2xl">{title}</h2>
         <div className="flex shrink-0 items-center gap-2">
-          <button type="button" onClick={() => scroll('left')} disabled={!canScrollLeft} aria-label={`Scroll ${title} left`} className="flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.06] bg-white/[0.04] text-white/80 backdrop-blur transition-all duration-200 enabled:hover:border-accent/40 enabled:hover:bg-accent/15 enabled:hover:text-accent enabled:hover:shadow-glow disabled:cursor-not-allowed disabled:opacity-20"><ChevronLeft /></button>
-          <button type="button" onClick={() => scroll('right')} disabled={!canScrollRight} aria-label={`Scroll ${title} right`} className="flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.06] bg-white/[0.04] text-white/80 backdrop-blur transition-all duration-200 enabled:hover:border-accent/40 enabled:hover:bg-accent/15 enabled:hover:text-accent enabled:hover:shadow-glow disabled:cursor-not-allowed disabled:opacity-20"><ChevronRight /></button>
+          <button type="button" onClick={() => scroll('left')} disabled={!canScrollLeft} aria-label={`Scroll ${title} left`} className="flex h-9 w-9 items-center justify-center rounded-full glass text-ink-1 transition-all duration-200 enabled:hover:border-accent/40 enabled:hover:bg-accent/15 enabled:hover:text-accent enabled:hover:shadow-glow disabled:cursor-not-allowed disabled:opacity-20"><ChevronLeft /></button>
+          <button type="button" onClick={() => scroll('right')} disabled={!canScrollRight} aria-label={`Scroll ${title} right`} className="flex h-9 w-9 items-center justify-center rounded-full glass text-ink-1 transition-all duration-200 enabled:hover:border-accent/40 enabled:hover:bg-accent/15 enabled:hover:text-accent enabled:hover:shadow-glow disabled:cursor-not-allowed disabled:opacity-20"><ChevronRight /></button>
         </div>
       </div>
+
+      {toolbar && <div className="mb-4 px-4 sm:px-6">{toolbar}</div>}
 
       <div className="group/row relative">
         {canScrollLeft && (
           <button type="button" onClick={() => scroll('left')} aria-label={`Scroll ${title} left`} className="absolute left-0 top-0 z-10 hidden h-full w-12 items-center justify-center bg-gradient-to-r from-surface via-surface/80 to-transparent opacity-0 transition hover:opacity-100 group-hover/row:opacity-100 md:flex lg:w-14">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-black/50 text-white shadow-lg backdrop-blur-sm transition-colors hover:bg-accent/80"><ChevronLeft /></span>
+            <span className="flex h-10 w-10 items-center justify-center rounded-full glass text-white transition-colors hover:bg-accent/80"><ChevronLeft /></span>
           </button>
         )}
         {canScrollRight && (
           <button type="button" onClick={() => scroll('right')} aria-label={`Scroll ${title} right`} className="absolute right-0 top-0 z-10 hidden h-full w-12 items-center justify-center bg-gradient-to-l from-surface via-surface/80 to-transparent opacity-0 transition hover:opacity-100 group-hover/row:opacity-100 md:flex lg:w-14">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-black/50 text-white shadow-lg backdrop-blur-sm transition-colors hover:bg-accent/80"><ChevronRight /></span>
+            <span className="flex h-10 w-10 items-center justify-center rounded-full glass text-white transition-colors hover:bg-accent/80"><ChevronRight /></span>
           </button>
         )}
 

@@ -46,7 +46,7 @@ export function QualityBadge({ media }: QualityBadgeProps) {
 
   if (loading) {
     return (
-      <span className="inline-block rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white/60">
+      <span className="inline-block rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-ink-2">
         Checking...
       </span>
     );

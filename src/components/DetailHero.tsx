@@ -54,7 +54,7 @@ export function DetailHero({
       // title, a short viewport, etc). min-height guarantees a floor
       // but lets the section grow to fit its content instead of
       // cutting it off.
-      className="relative min-h-[52vh] overflow-hidden bg-surface-card pt-16 sm:min-h-[60vh] md:min-h-[70vh]"
+      className="relative min-h-[52vh] overflow-hidden bg-surface pt-16 sm:min-h-[60vh] md:min-h-[70vh]"
     >
       <Image
         src={backdropSrc}
@@ -62,7 +62,7 @@ export function DetailHero({
         fill
         className="object-cover object-top"
         style={{
-          filter: 'saturate(1.7) contrast(1.2) brightness(1.08)',
+          filter: 'saturate(1.1) contrast(1.05)',
           // Fades the bottom ~22% to transparent so the image blends
           // into the section instead of ending in a hard rectangular
           // edge - the surface-card tone behind it is close enough to
@@ -79,7 +79,7 @@ export function DetailHero({
         className="absolute inset-0"
         style={{
           background:
-            'linear-gradient(to top, #242124 0%, rgba(36,33,36,0.55) 28%, rgba(36,33,36,0.1) 55%, transparent 75%)',
+            'linear-gradient(to top, #0B1220 0%, rgba(11,18,32,0.55) 28%, rgba(11,18,32,0.1) 55%, transparent 75%)',
         }}
       />
       <div className="absolute inset-0 bg-gradient-to-r from-surface/50 via-transparent to-transparent" />
@@ -97,7 +97,7 @@ export function DetailHero({
       </div>
 
       <div className="relative mx-auto flex min-h-[calc(52vh-4rem)] max-w-7xl flex-wrap items-end gap-6 px-4 pb-12 pt-10 sm:min-h-[calc(60vh-4rem)] sm:px-6 md:min-h-[calc(70vh-4rem)] md:gap-10">
-        <div className="relative hidden h-64 w-44 shrink-0 overflow-hidden rounded-lg bg-white/[0.04] backdrop-blur-sm shadow-2xl sm:block md:h-80 md:w-52">
+        <div className="relative hidden h-64 w-44 shrink-0 overflow-hidden rounded-2xl ring-1 ring-glass-border shadow-2xl sm:block md:h-80 md:w-52">
           <Image
             src={posterSrc}
             alt={item.title}
@@ -107,8 +107,8 @@ export function DetailHero({
             onError={() => setPosterSrc(PLACEHOLDER_POSTER)}
           />
         </div>
-        <div className="flex min-w-0 flex-1 flex-col justify-end">
-          <h1 className="font-display text-3xl font-bold text-white md:text-5xl">
+        <div className="flex min-w-0 flex-1 flex-col justify-end [text-shadow:0_1px_14px_rgba(0,0,0,0.55)]">
+          <h1 className="font-display text-4xl font-bold tracking-tight text-white md:text-6xl">
             {item.title}
           </h1>
           {"tagline" in item && item.tagline && (
@@ -135,7 +135,7 @@ export function DetailHero({
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-3">
             {isDisabled ? (
-              <div className="inline-flex w-fit items-center gap-2 rounded-lg bg-accent/50 px-8 py-3 font-semibold text-[#0A1F2B]/70 cursor-not-allowed">
+              <div className="inline-flex w-fit items-center gap-2 rounded-xl bg-accent/50 px-8 py-3 font-semibold text-[#0A1F2B]/70 cursor-not-allowed">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M8 5v14l11-7z" />
                 </svg>
@@ -144,7 +144,7 @@ export function DetailHero({
             ) : (
               <Link
                 href={finalHref}
-                className="inline-flex w-fit items-center gap-2 rounded-lg bg-accent px-8 py-3 font-semibold text-[#0A1F2B] transition hover:bg-accent-hover"
+                className="inline-flex w-fit items-center gap-2 rounded-xl bg-accent px-8 py-3 font-semibold text-[#0A1F2B] transition hover:bg-accent-hover"
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M8 5v14l11-7z" />
@@ -155,7 +155,7 @@ export function DetailHero({
             {trailerKey && (
               <button
                 onClick={() => setShowTrailer(true)}
-                className="inline-flex w-fit items-center gap-2 rounded-lg bg-white/10 px-6 py-3 font-semibold text-white transition hover:bg-white/20"
+                className="inline-flex w-fit items-center gap-2 glass rounded-xl px-6 py-3 font-semibold text-white transition hover:bg-white/15"
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="m22 8-6 4 6 4V8Z" />

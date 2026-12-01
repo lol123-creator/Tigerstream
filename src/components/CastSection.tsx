@@ -38,15 +38,15 @@ export function CastSection({ cast }: CastSectionProps) {
                 sizes="112px"
               />
             ) : (
-              <div className="flex h-full w-full items-center justify-center text-2xl font-semibold text-white/20">
+              <div className="flex h-full w-full items-center justify-center text-2xl font-semibold text-ink-4">
                 {member.name.charAt(0)}
               </div>
             )}
           </div>
-          <p className="mt-2 truncate text-xs font-medium text-white/85 transition group-hover:text-accent">
+          <p className="mt-2 truncate text-xs font-medium text-ink-1 transition group-hover:text-accent">
             {member.name}
           </p>
-          <p className="truncate text-[11px] text-white/40">{member.character}</p>
+          <p className="truncate text-[11px] text-ink-3">{member.character}</p>
         </Link>
       ))}
     </ScrollRow>

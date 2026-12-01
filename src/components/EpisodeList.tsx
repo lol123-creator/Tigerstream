@@ -65,19 +65,19 @@ export function EpisodeList({
   };
 
   if (!selectedSeason) {
-    return <p className="text-white/50">No seasons are available yet.</p>;
+    return <p className="text-ink-3">No seasons are available yet.</p>;
   }
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-surface-card p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 glass rounded-2xl p-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wide text-white/45">
+          <p className="text-sm font-semibold tracking-wide text-ink-3">
             Select season
           </p>
           <p className="mt-1 text-lg font-semibold text-white">
             {selectedSeason.name}
-            <span className="ml-2 text-sm font-normal text-white/45">
+            <span className="ml-2 text-sm font-normal text-ink-3">
               {selectedSeason.episode_count} episodes
             </span>
           </p>
@@ -86,7 +86,7 @@ export function EpisodeList({
           <button
             type="button"
             onClick={() => setDropdownOpen((o) => !o)}
-            className="flex w-full items-center justify-between gap-2 rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-sm font-medium text-white outline-none transition focus:border-accent"
+            className="flex w-full items-center justify-between gap-2 glass rounded-xl px-3 py-2 text-sm font-medium text-white outline-none transition focus:border-accent"
           >
             <span className="truncate">{selectedSeason.name}</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" className={`shrink-0 transition-transform ${dropdownOpen ? 'rotate-180' : ''}`}>
@@ -96,7 +96,7 @@ export function EpisodeList({
           {dropdownOpen && (
             <div
               ref={listRef}
-              className="absolute left-0 right-0 top-full z-50 mt-1 overflow-y-auto rounded-lg border border-white/10 bg-surface-card shadow-2xl"
+              className="absolute left-0 right-0 top-full z-50 mt-1 overflow-y-auto glass-strong rounded-xl"
               style={{ maxHeight: `${VISIBLE_ITEMS * 40}px` }}
             >
               {show.seasons.map((season) => (
@@ -130,7 +130,7 @@ export function EpisodeList({
                 className={`flex gap-4 rounded-lg border p-4 transition ${
                   isActive
                     ? 'border-accent/50 bg-accent/10'
-                    : 'border-white/5 bg-surface-card hover:border-white/15 hover:bg-surface-raised'
+                    : 'border-line bg-surface-card hover:border-glass-border hover:bg-surface-card'
                 }`}
               >
                 <div className="relative h-16 w-28 shrink-0 overflow-hidden rounded-md bg-white/5">
@@ -144,17 +144,17 @@ export function EpisodeList({
                 </div>
                 <span
                   className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
-                    isActive ? 'bg-accent text-white' : 'bg-white/10 text-white/70'
+                    isActive ? 'bg-accent text-[#0A1F2B]' : 'bg-white/10 text-ink-2'
                   }`}
                 >
                   {ep.episode}
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="font-medium text-white">{ep.title}</p>
-                  <p className="mt-1 line-clamp-2 text-sm text-white/50">
+                  <p className="mt-1 line-clamp-2 text-sm text-ink-3">
                     {ep.overview}
                   </p>
-                  <p className="mt-1 text-xs text-white/35">{ep.runtime} min</p>
+                  <p className="mt-1 text-xs text-ink-4">{ep.runtime} min</p>
                 </div>
               </Link>
             </li>

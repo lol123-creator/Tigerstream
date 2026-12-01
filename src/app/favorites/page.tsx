@@ -45,8 +45,8 @@ export default function FavoritesPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 pb-16 pt-24 sm:px-6">
-      <h1 className="font-display mb-2 text-3xl font-bold">My List</h1>
-      <p className="mb-8 text-sm text-white/45">
+      <h1 className="font-display mb-2 text-4xl font-bold tracking-tight md:text-5xl">My List</h1>
+      <p className="mb-8 text-sm text-ink-3">
         {items.length > 0
           ? `${items.length} saved title${items.length !== 1 ? 's' : ''}`
           : 'No saved titles yet.'}
@@ -55,14 +55,14 @@ export default function FavoritesPage() {
       {items.length > 0 ? (
         <MediaGrid items={items} />
       ) : (
-        <div className="relative flex min-h-[40vh] flex-col items-center justify-center overflow-hidden rounded-2xl border border-white/5 bg-surface-card/40 px-6 text-center">
+        <div className="relative flex min-h-[40vh] flex-col items-center justify-center overflow-hidden rounded-2xl border border-line glass px-6 text-center">
           <div className="pointer-events-none absolute inset-0 bg-ambient-glow opacity-60" />
           <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-accent/10 text-accent">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z" />
             </svg>
           </div>
-          <p className="relative mt-4 max-w-xs text-sm text-white/50">
+          <p className="relative mt-4 max-w-xs text-sm text-ink-3">
             Nothing saved yet. Tap the heart on any movie or show to keep it here.
           </p>
           <Link

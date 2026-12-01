@@ -152,7 +152,7 @@ export function ProfileGate() {
     return (
       <div className="fixed inset-0 z-[500] flex flex-col items-center justify-center bg-surface px-4">
         <div className="pointer-events-none absolute inset-0 bg-ambient-glow" />
-        <div className="relative h-10 w-10 animate-spin rounded-full border-2 border-white/15 border-t-accent" />
+        <div className="relative h-10 w-10 animate-spin rounded-full border-2 border-glass-border border-t-accent" />
         <p className="relative mt-4 text-sm text-ink-3">Switching profile...</p>
       </div>
     );
@@ -206,7 +206,7 @@ export function ProfileGate() {
                     >
                       {preset.emoji}
                       {p.isKid && (
-                        <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded-full bg-accent px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-[#0A1F2B]">
+                        <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded-full bg-accent px-2 py-0.5 text-[9px] font-bold tracking-wide text-[#0A1F2B]">
                           Kids
                         </span>
                       )}
@@ -215,7 +215,7 @@ export function ProfileGate() {
                       type="button"
                       onClick={() => withPinIfSet(() => setEditing(p))}
                       aria-label={`Edit ${p.name}`}
-                      className="absolute -right-1 -top-1 hidden h-6 w-6 items-center justify-center rounded-full bg-black/70 text-white/70 hover:text-white group-hover:flex"
+                      className="absolute -right-1 -top-1 hidden h-6 w-6 items-center justify-center rounded-full bg-black/70 text-ink-2 hover:text-white group-hover:flex"
                     >
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M12 20h9" />

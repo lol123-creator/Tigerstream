@@ -160,7 +160,7 @@ export function AuthButton({ variant = 'nav', onNavigate }: AuthButtonProps) {
             onClick={() => setOpen(false)}
             aria-hidden="true"
           />
-          <div className="animate-dropdown-in absolute right-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-2xl border border-glass-border bg-surface/95 shadow-2xl backdrop-blur-xl">
+          <div className="animate-dropdown-in absolute right-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-2xl border border-glass-border glass-strong shadow-2xl">
             <div className="border-b border-glass-border px-4 py-3">
               <p className="truncate text-xs text-ink-3">Signed in as</p>
               <p className="truncate text-sm font-medium text-white">{email}</p>

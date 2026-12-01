@@ -90,10 +90,10 @@ export default async function AnimePage({
       <div className={`mx-auto max-w-7xl px-4 sm:px-6 ${tab === 'all' && !category ? 'mt-10' : 'pt-24'}`}>
         {!(tab === 'all' && !category) && (
           <>
-            <h1 className="font-display mb-1 text-3xl font-bold">
+            <h1 className="font-display mb-1 text-4xl font-bold tracking-tight md:text-5xl">
               {category ? category.name : 'Anime'}
             </h1>
-            <p className="mb-6 text-sm text-white/45">
+            <p className="mb-6 text-sm text-ink-3">
               {category
                 ? 'Curated anime picks in this category.'
                 : 'Anime movies & series, all in one place.'}
@@ -104,7 +104,7 @@ export default async function AnimePage({
         {/* Sub-tabs: All / Movies / Shows - top-16 matches the navbar's
             fixed h-16 exactly, and the lighter/blurred background reads
             as frosted glass instead of a solid bar. */}
-        <div className="sticky top-16 z-40 -mx-4 mb-6 border-b border-white/5 bg-surface/35 px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6">
+        <div className="sticky top-16 z-40 -mx-4 mb-6 border-b border-line glass px-4 py-3 sm:-mx-6 sm:px-6">
           <div className="flex flex-wrap gap-2">
             {tabs.map(({ label, value }) => (
               <a
@@ -113,7 +113,7 @@ export default async function AnimePage({
                 className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
                   tab === value && !category
                     ? 'bg-accent text-[#0A1F2B]'
-                    : 'border border-white/10 bg-white/[0.04] text-white/65 hover:border-accent/30 hover:text-white'
+                    : 'border border-glass-border bg-white/[0.04] text-ink-2 hover:border-accent/30 hover:text-white'
                 }`}
               >
                 {label}
@@ -131,7 +131,7 @@ export default async function AnimePage({
                 className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
                   !category
                     ? 'bg-accent/15 text-accent ring-1 ring-accent/30'
-                    : 'bg-white/[0.03] text-white/50 hover:bg-white/[0.06] hover:text-white/80'
+                    : 'bg-white/[0.03] text-ink-3 hover:bg-white/[0.06] hover:text-ink-1'
                 }`}
               >
                 Overview
@@ -143,7 +143,7 @@ export default async function AnimePage({
                   className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
                     category?.slug === c.slug
                       ? 'bg-accent/15 text-accent ring-1 ring-accent/30'
-                      : 'bg-white/[0.03] text-white/50 hover:bg-white/[0.06] hover:text-white/80'
+                      : 'bg-white/[0.03] text-ink-3 hover:bg-white/[0.06] hover:text-ink-1'
                   }`}
                 >
                   {c.name}
@@ -165,7 +165,7 @@ export default async function AnimePage({
         ) : (
           <>
             {currentPage > 1 && (
-              <p className="mb-4 text-sm text-white/45">
+              <p className="mb-4 text-sm text-ink-3">
                 Page {currentPage} of {totalPages}
               </p>
             )}

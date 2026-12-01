@@ -16,7 +16,7 @@ interface SportEventCardProps {
 
 function LiveBadge() {
   return (
-    <span className="absolute left-2 top-2 flex items-center gap-1.5 rounded-full bg-red-500/90 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-white shadow-lg backdrop-blur-sm">
+    <span className="absolute left-2 top-2 flex items-center gap-1.5 rounded-full bg-red-500/90 px-2 py-1 text-[10px] font-bold tracking-wide text-white shadow-lg backdrop-blur-sm">
       <span className="relative flex h-1.5 w-1.5">
         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75" />
         <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-white" />
@@ -93,7 +93,7 @@ export function SportEventCard({ stream, variant = 'row' }: SportEventCardProps)
         </div>
         <div className="p-3">
           <p className="line-clamp-2 text-sm font-medium text-white">{stream.name}</p>
-          <div className="mt-1.5 flex items-center justify-between gap-2 text-xs text-white/45">
+          <div className="mt-1.5 flex items-center justify-between gap-2 text-xs text-ink-3">
             <span className="truncate">{stream.category_name}</span>
             <ViewerCount viewers={stream.viewers} />
           </div>
@@ -106,7 +106,7 @@ export function SportEventCard({ stream, variant = 'row' }: SportEventCardProps)
   return (
     <Link
       href={href}
-      className="group flex shrink-0 snap-start gap-4 overflow-hidden rounded-2xl border border-white/10 bg-surface-card p-3 transition-all duration-200 hover:border-accent/30 hover:bg-white/[0.02] sm:w-[min(100%,420px)]"
+      className="group flex shrink-0 snap-start gap-4 overflow-hidden rounded-2xl border border-glass-border bg-surface-card p-3 transition-all duration-200 hover:border-accent/30 hover:bg-white/[0.02] sm:w-[min(100%,420px)]"
     >
       <div className="relative h-24 w-40 shrink-0 overflow-hidden rounded-xl">
         <Image
@@ -121,8 +121,8 @@ export function SportEventCard({ stream, variant = 'row' }: SportEventCardProps)
       </div>
       <div className="min-w-0 flex-1 py-1">
         <p className="font-medium text-white transition group-hover:text-accent">{stream.name}</p>
-        <p className="text-sm text-white/50">{stream.category_name}</p>
-        <div className="mt-1 flex items-center gap-2 text-xs text-white/40">
+        <p className="text-sm text-ink-3">{stream.category_name}</p>
+        <div className="mt-1 flex items-center gap-2 text-xs text-ink-3">
           <span>{stream.tag}</span>
           <ViewerCount viewers={stream.viewers} />
         </div>
