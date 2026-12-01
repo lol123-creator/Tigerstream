@@ -67,7 +67,7 @@ export default async function PersonPage({
               priority
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center text-5xl font-semibold text-white/20">
+            <div className="flex h-full w-full items-center justify-center text-5xl font-semibold text-ink-4">
               {person.name.charAt(0)}
             </div>
           )}
@@ -84,28 +84,28 @@ export default async function PersonPage({
           <dl className="mt-4 flex flex-wrap justify-center gap-x-8 gap-y-2 text-sm sm:justify-start">
             {born && (
               <div>
-                <dt className="text-white/40">{died ? 'Born' : 'Birthday'}</dt>
-                <dd className="text-white/80">{born}</dd>
+                <dt className="text-ink-3">{died ? 'Born' : 'Birthday'}</dt>
+                <dd className="text-ink-1">{born}</dd>
               </div>
             )}
             {died && (
               <div>
-                <dt className="text-white/40">Died</dt>
-                <dd className="text-white/80">{died}</dd>
+                <dt className="text-ink-3">Died</dt>
+                <dd className="text-ink-1">{died}</dd>
               </div>
             )}
             {person.place_of_birth && (
               <div>
-                <dt className="text-white/40">Place of Birth</dt>
-                <dd className="text-white/80">{person.place_of_birth}</dd>
+                <dt className="text-ink-3">Place of Birth</dt>
+                <dd className="text-ink-1">{person.place_of_birth}</dd>
               </div>
             )}
           </dl>
 
           {person.biography && (
             <div className="mt-5">
-              <h2 className="mb-2 text-sm font-semibold text-white/60">Biography</h2>
-              <p className="max-w-3xl text-sm leading-relaxed text-white/70 line-clamp-[10]">
+              <h2 className="mb-2 text-sm font-semibold text-ink-2">Biography</h2>
+              <p className="max-w-3xl text-sm leading-relaxed text-ink-2 line-clamp-[10]">
                 {person.biography}
               </p>
             </div>
@@ -121,7 +121,7 @@ export default async function PersonPage({
           <MediaRow title="TV Shows" items={credits.tvShows.slice(0, 20)} />
         )}
         {credits.movies.length === 0 && credits.tvShows.length === 0 && (
-          <p className="text-sm text-white/40">No filmography available.</p>
+          <p className="text-sm text-ink-3">No filmography available.</p>
         )}
       </div>
     </div>

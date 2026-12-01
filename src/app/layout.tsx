@@ -6,6 +6,8 @@ import { Navbar } from '@/components/Navbar';
 import { IntroSplash } from '@/components/IntroSplash';
 import { ProfileGate } from '@/components/ProfileGate';
 import { ToastProvider } from '@/components/ToastProvider';
+import { Logo } from '@/components/Logo';
+import { CommandPalette } from '@/components/CommandPalette';
 import dynamic from 'next/dynamic';
 import { SITE_NAME } from '@/lib/brand';
 import { getSiteUrl } from '@/lib/site';
@@ -95,14 +97,13 @@ export default function RootLayout({
           <IntroSplash />
           <ProfileGate />
           <Navbar />
+          <CommandPalette />
           <main>{children}</main>
           <ScrollToTop />
           <footer className="mt-16 glass border-x-0 border-b-0 py-12 text-sm text-ink-3">
             <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 md:grid-cols-[1fr_auto]">
               <div className="max-w-md">
-                <p className="font-brand text-lg font-semibold tracking-tight text-ink-1">
-                  {SITE_NAME}
-                </p>
+                <Logo className="text-lg" />
                 <p className="mt-3 text-xs leading-relaxed text-ink-3">
                   {SITE_NAME} operates as a content aggregator and does not host any media files on
                   its servers. All content is sourced from third-party providers and embedded

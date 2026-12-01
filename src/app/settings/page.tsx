@@ -19,7 +19,7 @@ import { loadProgressStore } from '@/lib/watch-progress';
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mb-6 rounded-2xl border border-glass-border bg-white/[0.03] p-5">
-      <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-ink-3">{title}</h2>
+      <h2 className="mb-4 text-sm font-semibold tracking-wide text-ink-3">{title}</h2>
       <div className="space-y-4">{children}</div>
     </section>
   );
@@ -77,7 +77,7 @@ export default function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 pb-16 pt-24 sm:px-6">
-      <h1 className="font-display mb-1 text-3xl font-bold">Settings</h1>
+      <h1 className="font-display mb-1 text-4xl font-bold tracking-tight md:text-5xl">Settings</h1>
       <p className="mb-8 text-sm text-ink-3">Everything about how Tigerstream works for you, in one place.</p>
 
       {savedNote && (
@@ -92,7 +92,7 @@ export default function SettingsPage() {
                 {preset.emoji}
               </div>
               <div>
-                <p className="font-medium text-white">{profile.name}{profile.isKid && <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold uppercase text-[#0A1F2B]">Kids</span>}</p>
+                <p className="font-medium text-white">{profile.name}{profile.isKid && <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold text-[#0A1F2B]">Kids</span>}</p>
                 <p className="text-xs text-ink-3">{email}</p>
               </div>
             </div>

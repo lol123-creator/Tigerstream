@@ -38,7 +38,7 @@ export default async function SportsPage() {
 
       <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
         <div className="mb-2 flex flex-wrap items-center gap-3">
-          <h1 className="font-display text-3xl font-bold">Sports</h1>
+          <h1 className="font-display text-4xl font-bold tracking-tight md:text-5xl">Sports</h1>
           {live.length > 0 && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-red-500/15 px-2.5 py-1 text-xs font-semibold text-red-400">
               <span className="relative flex h-1.5 w-1.5">
@@ -49,19 +49,19 @@ export default async function SportsPage() {
             </span>
           )}
         </div>
-        <p className="mb-6 text-sm text-white/45">
+        <p className="mb-6 text-sm text-ink-3">
           Live and upcoming events from ppv.is — schedules refresh every minute.
         </p>
 
         {/* top-16 matches the navbar's fixed h-16 exactly, and the
             lighter/blurred background reads as frosted glass instead of
             a solid bar. */}
-        <div className="sticky top-16 z-40 -mx-4 mb-8 border-b border-white/5 bg-surface/35 px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6">
+        <div className="sticky top-16 z-40 -mx-4 mb-8 border-b border-line glass px-4 py-3 sm:-mx-6 sm:px-6">
           <SportsCategoryNav categories={categories} />
         </div>
 
         {allStreams.length === 0 ? (
-          <p className="rounded-2xl border border-white/10 bg-surface-card p-8 text-center text-white/50">
+          <p className="rounded-2xl border border-glass-border bg-surface-card p-8 text-center text-ink-3">
             No sports streams available right now. Check back soon.
           </p>
         ) : (
@@ -96,7 +96,7 @@ export default async function SportsPage() {
 
             {ended.length > 0 && (
               <section className="opacity-60">
-                <h2 className="mb-4 text-lg font-semibold text-white/60">Recently Ended</h2>
+                <h2 className="mb-4 text-lg font-semibold text-ink-2">Recently Ended</h2>
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {ended.slice(0, 6).map((stream) => (
                     <SportEventCard key={stream.id} stream={stream} variant="grid" />

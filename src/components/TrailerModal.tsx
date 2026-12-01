@@ -26,7 +26,7 @@ export function TrailerModal({ trailerKey, onClose }: TrailerModalProps) {
       >
         <button
           onClick={onClose}
-          className="absolute -top-10 right-0 text-white/70 hover:text-white"
+          className="absolute -top-10 right-0 text-ink-2 hover:text-white"
         >
           Close
         </button>

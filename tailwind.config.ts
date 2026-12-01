@@ -27,6 +27,7 @@ const config: Config = {
           3: '#78899F', // tertiary / muted
           4: '#4F5D72', // faint / disabled
         },
+        line: 'rgba(159,184,214,0.10)',
         glass: {
           border: 'rgba(159,184,214,0.18)',
           fill: 'rgba(255,255,255,0.06)',

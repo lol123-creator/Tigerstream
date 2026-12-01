@@ -31,18 +31,18 @@ export default async function TvPage({
 
   return (
     <div className="mx-auto max-w-7xl px-4 pb-16 pt-24 sm:px-6">
-      <h1 className="font-display mb-2 text-3xl font-bold">TV Shows</h1>
-      <p className="mb-6 text-sm text-white/45">
+      <h1 className="font-display mb-2 text-4xl font-bold tracking-tight md:text-5xl">TV Shows</h1>
+      <p className="mb-6 text-sm text-ink-3">
         Page {currentPage} of {totalPages} — browse all series below
       </p>
 
       {/* top-16 matches the navbar's fixed h-16 exactly, so this sits
           flush underneath it with no gap and no overlap. Lighter/more
-          translucent than before (was bg-surface/95) to actually read
+          translucent than before (was glass-strong) to actually read
           as frosted glass matching the nav, instead of a solid opaque
           bar. */}
-      <div className="sticky top-16 z-40 -mx-4 mb-8 border-b border-white/5 bg-surface/35 px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-white/35">
+      <div className="sticky top-16 z-40 -mx-4 mb-8 border-b border-line glass px-4 py-3 sm:-mx-6 sm:px-6">
+        <p className="mb-3 text-xs font-semibold text-ink-4">
           Browse by genre
         </p>
         <GenreChips type="tv" genres={genres} />

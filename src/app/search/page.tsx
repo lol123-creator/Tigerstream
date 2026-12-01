@@ -17,14 +17,14 @@ export default async function SearchPage({
 
   return (
     <div className="mx-auto max-w-7xl px-4 pb-16 pt-24 sm:px-6">
-      <h1 className="font-display mb-2 text-3xl font-bold">Search</h1>
+      <h1 className="font-display mb-2 text-4xl font-bold tracking-tight md:text-5xl">Search</h1>
       {query ? (
-        <p className="mb-8 text-white/50">
+        <p className="mb-8 text-ink-3">
           {results.length} result{results.length !== 1 ? 's' : ''} for &ldquo;{query}
           &rdquo;
         </p>
       ) : (
-        <p className="mb-8 text-white/50">Enter a search term in the navigation bar.</p>
+        <p className="mb-8 text-ink-3">Enter a search term in the navigation bar.</p>
       )}
 
       {results.length > 0 ? (
@@ -36,7 +36,7 @@ export default async function SearchPage({
           ))}
         </div>
       ) : query ? (
-        <p className="text-white/40">No titles matched your search.</p>
+        <p className="text-ink-3">No titles matched your search.</p>
       ) : null}
     </div>
   );

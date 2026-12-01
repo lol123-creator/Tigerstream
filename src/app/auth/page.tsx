@@ -83,7 +83,7 @@ export default function AuthPage() {
 
   return (
     <div className="mx-auto flex min-h-[70vh] max-w-sm flex-col justify-center px-4">
-      <h1 className="font-display text-3xl font-bold">
+      <h1 className="font-display text-4xl font-bold tracking-tight md:text-5xl">
         {mode === 'sign-in' ? 'Welcome back' : 'Create an account'}
       </h1>
       <p className="mt-1 text-sm text-ink-3">

@@ -40,14 +40,14 @@ export default async function TvGenrePage({
 
   return (
     <div className="mx-auto max-w-7xl px-4 pb-16 pt-24 sm:px-6">
-      <h1 className="font-display mb-2 text-3xl font-bold">{name}</h1>
+      <h1 className="font-display mb-2 text-4xl font-bold tracking-tight md:text-5xl">{name}</h1>
       <p className="mb-6 text-sm text-ink-3">
         Page {currentPage} of {totalPages} · scroll down to browse
       </p>
       {/* top-16 matches the navbar's fixed h-16 exactly, and the
           lighter/blurred background reads as frosted glass instead of
           a solid bar - same fix as the movie genre page. */}
-      <div className="sticky top-16 z-40 -mx-4 mb-8 border-b border-glass-border bg-surface/35 px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6">
+      <div className="sticky top-16 z-40 -mx-4 mb-8 border-b border-glass-border glass px-4 py-3 sm:-mx-6 sm:px-6">
         <p className="mb-2 text-sm font-medium text-ink-2">Switch genre</p>
         <GenreChips type="tv" genres={allGenres} activeId={id} />
       </div>

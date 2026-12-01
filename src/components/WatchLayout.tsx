@@ -78,7 +78,7 @@ class PlayerErrorBoundary extends React.Component<
     if (this.state.hasError) {
       return (
         this.props.fallback || (
-          <div className="flex aspect-video w-full items-center justify-center rounded-2xl bg-white/5 text-sm text-white/40">
+          <div className="flex aspect-video w-full items-center justify-center rounded-2xl bg-white/5 text-sm text-ink-3">
             Player failed to load. Try switching to another player.
           </div>
         )
@@ -274,7 +274,7 @@ export function WatchLayout({
       <div className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <Link href={backHref} className="text-sm text-white/50 transition hover:text-white">
+            <Link href={backHref} className="text-sm text-ink-3 transition hover:text-white">
               ← Back
             </Link>
             <h1 className="font-display mt-1 text-xl font-semibold text-white md:text-2xl">
@@ -285,7 +285,7 @@ export function WatchLayout({
             {nextHref && (
               <Link
                 href={nextHref}
-                className="rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-sm font-medium text-white/80 transition hover:border-accent/30 hover:bg-accent/10 hover:text-white"
+                className="rounded-full border border-glass-border bg-white/[0.04] px-4 py-2 text-sm font-medium text-ink-1 transition hover:border-accent/30 hover:bg-accent/10 hover:text-white"
               >
                 {nextLabel} →
               </Link>
@@ -294,7 +294,7 @@ export function WatchLayout({
         </div>
 
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] p-1">
+          <div className="inline-flex items-center gap-1 rounded-full border border-glass-border bg-white/[0.03] p-1">
             {PLAYERS.map(({ id, label }) => (
               <button
                 key={id}
@@ -303,7 +303,7 @@ export function WatchLayout({
                 className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all duration-200 ${
                   playerSource === id
                     ? 'bg-accent text-[#0A1F2B] shadow-glow'
-                    : 'text-white/50 hover:text-white/80'
+                    : 'text-ink-3 hover:text-ink-1'
                 }`}
               >
                 {label}
@@ -372,7 +372,7 @@ export function WatchLayout({
         </PlayerErrorBoundary>
 
         {progressSynced && (
-          <p className="mt-4 text-center text-xs text-white/30">
+          <p className="mt-4 text-center text-xs text-ink-4">
             {continueCount > 0
               ? 'Saved to Continue Watching on home'
               : 'Watch progress saved'}

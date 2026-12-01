@@ -122,24 +122,24 @@ export function ContinueWatchingRow() {
       {items.map((item) => (
         <div
           key={`${item.type}-${item.id}`}
-          className="group relative shrink-0 snap-start overflow-hidden rounded-lg"
+          className="group relative shrink-0 snap-start"
           style={{ width: 'clamp(200px, 28vw, 320px)' }}
         >
           <Link href={item.href} className="block">
-            <div className="relative aspect-video overflow-hidden rounded-lg bg-surface-card">
+            <div className="relative aspect-video overflow-hidden rounded-2xl bg-surface-card ring-1 ring-glass-border transition-[transform,box-shadow] duration-300 group-hover:-translate-y-1 group-hover:shadow-glow-lg group-hover:ring-accent/60">
               <Image
                 src={tmdbImage(item.poster_path, 'w500')}
                 alt={item.title}
                 fill
-                className="object-cover opacity-70 transition group-hover:opacity-90"
+                className="object-cover opacity-90 transition-transform duration-500 group-hover:scale-105 group-hover:opacity-100"
                 sizes="320px"
               />
               {item.type === 'tv' && newEpisodeIds.has(item.id) && (
-                <span className="absolute left-2 top-2 z-10 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#0A1F2B] shadow-glow">
+                <span className="absolute left-2 top-2 z-10 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#0A1F2B] shadow-glow">
                   New Episode
                 </span>
               )}
-              <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black via-black/40 to-transparent p-3">
+              <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/85 via-black/20 to-transparent p-3">
                 <div className="flex items-center gap-1.5">
                   <p className="min-w-0 truncate font-medium text-white">{item.title}</p>
                   <SyncBadge signedIn={signedIn} />
@@ -147,7 +147,7 @@ export function ContinueWatchingRow() {
                 {item.subtitle && (
                   <p className="text-xs text-ink-2">{item.subtitle}</p>
                 )}
-                <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/20">
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/20">
                   <div
                     className="h-full rounded-full bg-accent"
                     style={{ width: `${item.progressPercent}%` }}
@@ -164,7 +164,7 @@ export function ContinueWatchingRow() {
               handleRemove(item);
             }}
             aria-label="Remove from continue watching"
-            className="absolute top-2 right-2 z-20 flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-white/70 opacity-0 backdrop-blur transition-all duration-200 group-hover:opacity-100 hover:bg-red-600 hover:text-white"
+            className="absolute top-2 right-2 z-20 flex h-7 w-7 items-center justify-center rounded-full glass text-ink-2 opacity-0 transition-all duration-200 group-hover:opacity-100 hover:bg-red-600 hover:text-white"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <line x1="18" y1="6" x2="6" y2="18" />

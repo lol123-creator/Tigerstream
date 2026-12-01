@@ -49,7 +49,7 @@ function Group({ title, note, checks }: { title: string; note?: string; checks: 
   if (checks.length === 0) return null;
   return (
     <section className="mb-6">
-      <h2 className="mb-1 text-sm font-semibold uppercase tracking-wide text-ink-3">{title}</h2>
+      <h2 className="mb-1 text-sm font-semibold tracking-wide text-ink-3">{title}</h2>
       {note && <p className="mb-3 text-xs text-ink-4">{note}</p>}
       <ul className="space-y-2">
         {checks.map((c) => (
@@ -108,7 +108,7 @@ export default function StatusPage() {
     <div className="mx-auto max-w-2xl px-4 pb-16 pt-24 sm:px-6">
       <div className="mb-8 flex items-start justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold">Status</h1>
+          <h1 className="font-display text-4xl font-bold tracking-tight md:text-5xl">Status</h1>
           <p className="mt-1 text-sm text-ink-3">
             Live checks on the services Tigerstream depends on. Refreshes every minute.
           </p>

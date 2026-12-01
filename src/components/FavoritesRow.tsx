@@ -60,10 +60,10 @@ export function FavoritesRow() {
               />
               <div className="absolute inset-0 bg-card-shine opacity-0 transition-opacity group-hover:opacity-100" />
             </div>
-            <p className="mt-2 truncate px-1 text-sm font-medium text-white/90 group-hover:text-white">
+            <p className="mt-2 truncate px-1 text-sm font-medium text-ink-1 group-hover:text-white">
               {item.title}
             </p>
-            <p className="truncate px-1 text-xs text-white/45">
+            <p className="truncate px-1 text-xs text-ink-3">
               {item.type === 'movie' ? 'Movie' : 'TV'}
             </p>
           </Link>

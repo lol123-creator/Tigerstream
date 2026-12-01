@@ -68,12 +68,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={t.id}
             role="status"
-            className={`pointer-events-auto flex w-full items-center gap-2 rounded-2xl border px-4 py-3 text-sm font-medium shadow-2xl backdrop-blur-xl transition-all duration-300 ${
+            className={`pointer-events-auto flex w-full items-center gap-2 rounded-2xl border px-4 py-3 text-sm font-medium shadow-2xl transition-all duration-300 ${
               t.variant === 'success'
-                ? 'border-accent/30 bg-surface-card/90 text-white'
+                ? 'border-accent/30 glass-strong text-white'
                 : t.variant === 'error'
-                  ? 'border-red-500/30 bg-surface-card/90 text-white'
-                  : 'border-glass-border bg-surface-card/90 text-white'
+                  ? 'border-red-500/30 glass-strong text-white'
+                  : 'border-glass-border glass-strong text-white'
             }`}
             style={{ animation: 'heroRise 0.3s ease-out both' }}
           >

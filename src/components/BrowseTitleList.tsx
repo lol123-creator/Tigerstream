@@ -22,8 +22,8 @@ export function BrowseTitleList({ heading, items }: BrowseTitleListProps) {
   // whether expanded or not, so nothing crawlable is lost by collapsing
   // the visual presentation.
   return (
-    <details className="group mb-8 rounded-xl border border-white/10 bg-surface-card/50 open:bg-surface-card/70">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm text-white/60 transition hover:text-white/85 sm:px-5">
+    <details className="group mb-8 rounded-xl border border-glass-border glass open:glass">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm text-ink-2 transition hover:text-ink-1 sm:px-5">
         <span className="flex items-center gap-2">
           <svg
             width="14"
@@ -40,9 +40,9 @@ export function BrowseTitleList({ heading, items }: BrowseTitleListProps) {
           </svg>
           {heading}
         </span>
-        <span className="text-xs text-white/35">{items.length} titles</span>
+        <span className="text-xs text-ink-4">{items.length} titles</span>
       </summary>
-      <div className="max-h-72 overflow-y-auto border-t border-white/5 px-4 py-3 sm:px-5">
+      <div className="max-h-72 overflow-y-auto border-t border-line px-4 py-3 sm:px-5">
         <ul className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {sortedItems.map((item) => (
             <li key={`${item.type}-${item.id}`}>
@@ -52,7 +52,7 @@ export function BrowseTitleList({ heading, items }: BrowseTitleListProps) {
                     ? movieDetailHref(item.id)
                     : tvDetailHref(item.id)
                 }
-                className="block truncate rounded px-2 py-1 text-sm text-white/55 transition hover:bg-accent/10 hover:text-accent"
+                className="block truncate rounded px-2 py-1 text-sm text-ink-2 transition hover:bg-accent/10 hover:text-accent"
               >
                 {item.title}
               </Link>

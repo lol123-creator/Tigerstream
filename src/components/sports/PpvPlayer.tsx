@@ -14,7 +14,7 @@ export function PpvPlayer({ stream }: PpvPlayerProps) {
 
   if (!embedUrl) {
     return (
-      <div className="flex aspect-video items-center justify-center rounded-xl bg-surface-card text-white/50">
+      <div className="flex aspect-video items-center justify-center rounded-xl bg-surface-card text-ink-3">
         Stream not available yet. Check back closer to start time.
       </div>
     );
@@ -41,7 +41,7 @@ export function PpvPlayer({ stream }: PpvPlayerProps) {
               className={`rounded-full border px-3 py-1 text-sm transition ${
                 (substream ?? '') === (f.uri ?? '')
                   ? 'border-accent bg-accent/20 text-white'
-                  : 'border-white/15 text-white/70 hover:border-white/30'
+                  : 'border-glass-border text-ink-2 hover:border-white/30'
               }`}
             >
               {f.label}

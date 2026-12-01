@@ -39,7 +39,7 @@ export function SportsHero({ stream }: SportsHeroProps) {
 
       <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-10 sm:px-6">
         {live ? (
-          <span className="mb-3 inline-flex w-fit items-center gap-2 rounded-full bg-red-500/15 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-red-400">
+          <span className="mb-3 inline-flex w-fit items-center gap-2 rounded-full bg-red-500/15 px-3 py-1 text-xs font-semibold text-red-400">
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-75" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-red-500" />
@@ -47,7 +47,7 @@ export function SportsHero({ stream }: SportsHeroProps) {
             Live Now
           </span>
         ) : (
-          <span className="mb-3 inline-flex w-fit items-center rounded-full bg-accent/15 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-accent">
+          <span className="mb-3 inline-flex w-fit items-center rounded-full bg-accent/15 px-3 py-1 text-xs font-semibold text-accent">
             Up Next
           </span>
         )}
@@ -55,7 +55,7 @@ export function SportsHero({ stream }: SportsHeroProps) {
         <h1 className="font-display max-w-3xl text-3xl font-semibold leading-[1.1] text-white md:text-5xl">
           {stream.name}
         </h1>
-        <p className="mt-2 text-sm text-white/60 md:text-base">
+        <p className="mt-2 text-sm text-ink-2 md:text-base">
           {stream.category_name} · {formatStreamTime(stream)}
           {stream.viewers && Number(stream.viewers) > 0 && (
             <> · {stream.viewers} watching</>

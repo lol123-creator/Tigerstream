@@ -5,6 +5,8 @@ import { FavoritesRow } from '@/components/FavoritesRow';
 import { BecauseYouWatched } from '@/components/BecauseYouWatched';
 import { Hero, type HeroSlide } from '@/components/Hero';
 import { MediaRow } from '@/components/MediaRow';
+import { GenreFilterRow } from '@/components/GenreFilterRow';
+import { TopTenRow } from '@/components/TopTenRow';
 import { SportsRow } from '@/components/sports/SportsRow';
 import { HomeMoreRows } from '@/components/HomeMoreRows';
 import { HomeMoreRowsSkeleton } from '@/components/HomeMoreRowsSkeleton';
@@ -14,6 +16,7 @@ import {
   getComingSoon,
   getNewMovies,
   getNewTvSeries,
+  getTrendingThisWeek,
   getTrendingToday,
 } from '@/lib/tmdb/service';
 
@@ -34,9 +37,10 @@ function row<T>(items: T[]): T[] {
 }
 
 export default async function HomePage() {
-  const [trendingToday, newMovies, newTv, comingSoon, sportsRow] =
+  const [trendingToday, trendingWeek, newMovies, newTv, comingSoon, sportsRow] =
     await Promise.all([
       getTrendingToday(),
+      getTrendingThisWeek(),
       getNewMovies(3),
       getNewTvSeries(3),
       getComingSoon(2),
@@ -61,7 +65,8 @@ export default async function HomePage() {
         <RecentlyViewedRow />
         <BecauseYouWatched />
         <div style={{contentVisibility:'auto', containIntrinsicSize:'auto 300px'}}><SportsRow title={sportsRow.title} streams={sportsRow.streams} /></div>
-        <div style={{contentVisibility:'auto', containIntrinsicSize:'auto 300px'}}><MediaRow title="Hot Right Now" items={row(trendingToday)} /></div>
+        <div style={{contentVisibility:'auto', containIntrinsicSize:'auto 300px'}}><GenreFilterRow title="Hot Right Now" items={row(trendingToday)} /></div>
+        <TopTenRow title="Top 10 This Week" items={trendingWeek} />
         <MediaRow title="New Movies" items={row(newMovies)} />
         <MediaRow title="New TV Series" items={row(newTv)} />
         {comingSoon.length > 0 && (

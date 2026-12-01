@@ -48,10 +48,10 @@ export default async function SportsCategoryPage({
 
   return (
     <div className="mx-auto max-w-7xl px-4 pb-16 pt-24 sm:px-6">
-      <h1 className="font-display mb-2 text-3xl font-bold">{category.category}</h1>
-      <p className="mb-6 text-sm text-white/45">{streams.length} events</p>
+      <h1 className="font-display mb-2 text-4xl font-bold tracking-tight md:text-5xl">{category.category}</h1>
+      <p className="mb-6 text-sm text-ink-3">{streams.length} events</p>
 
-      <div className="sticky top-[4.25rem] z-40 -mx-4 mb-8 border-b border-white/5 bg-surface/95 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6">
+      <div className="sticky top-[4.25rem] z-40 -mx-4 mb-8 border-b border-line glass-strong px-4 py-3 sm:-mx-6 sm:px-6">
         <SportsCategoryNav categories={categories} activeId={categoryId} />
       </div>
 

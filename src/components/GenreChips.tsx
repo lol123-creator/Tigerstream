@@ -88,7 +88,7 @@ export function GenreChips({ type, genres, activeId }: GenreChipsProps) {
     `shrink-0 snap-start rounded-full border px-4 py-1.5 text-sm font-medium transition-all duration-200 ${
       active
         ? 'border-accent bg-accent text-[#0A1F2B] shadow-glow'
-        : 'border-white/10 bg-white/[0.04] text-white/65 hover:border-accent/30 hover:bg-accent/10 hover:text-white'
+        : 'glass text-ink-2 hover:border-accent/40 hover:text-ink-1'
     }`;
 
   return (
@@ -98,7 +98,7 @@ export function GenreChips({ type, genres, activeId }: GenreChipsProps) {
           type="button"
           onClick={() => scroll('left')}
           aria-label="Scroll genres left"
-          className="absolute left-0 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/10 bg-surface/95 text-white/80 shadow-lg backdrop-blur-md transition hover:border-accent/40 hover:text-accent"
+          className="absolute left-0 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-glass-border glass-strong text-ink-1 shadow-lg transition hover:border-accent/40 hover:text-accent"
         >
           <ChevronLeft />
         </button>
@@ -109,7 +109,7 @@ export function GenreChips({ type, genres, activeId }: GenreChipsProps) {
           type="button"
           onClick={() => scroll('right')}
           aria-label="Scroll genres right"
-          className="absolute right-0 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/10 bg-surface/95 text-white/80 shadow-lg backdrop-blur-md transition hover:border-accent/40 hover:text-accent"
+          className="absolute right-0 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-glass-border glass-strong text-ink-1 shadow-lg transition hover:border-accent/40 hover:text-accent"
         >
           <ChevronRight />
         </button>

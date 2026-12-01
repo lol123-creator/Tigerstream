@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Logo } from '@/components/Logo';
 
 const SESSION_KEY = 'tigerstream:intro-shown';
 const LITE_KEY = 'tigerstream:lite-mode';
@@ -62,12 +63,9 @@ export function IntroSplash() {
       style={{ opacity: phase === 'leaving' ? 0 : 1 }}
     >
       <div className="flex flex-col items-center">
-        <span
-          className="font-display text-4xl font-medium tracking-tight text-white md:text-5xl"
-          style={{ animation: 'introReveal 0.5s ease-out both' }}
-        >
-          Tiger<span className="text-accent">Stream</span>
-        </span>
+        <div style={{ animation: 'introReveal 0.5s ease-out both' }}>
+          <Logo className="text-4xl md:text-5xl" />
+        </div>
         <span
           className="mt-4 h-[2px] w-10 origin-center bg-accent/60"
           style={{ animation: 'introLine 0.4s ease-out 0.25s both' }}

@@ -39,16 +39,16 @@ export default async function SportsWatchPage({
         <div className="mb-4">
           <Link
             href={sportsCategoryHref(stream.category_id)}
-            className="text-sm text-white/50 transition hover:text-white"
+            className="text-sm text-ink-3 transition hover:text-white"
           >
             ← {stream.category_name}
           </Link>
           <h1 className="mt-1 text-xl font-semibold text-white md:text-2xl">
             {stream.name}
           </h1>
-          <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-white/50">
+          <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-ink-3">
             {live && (
-              <span className="rounded bg-red-600 px-2 py-0.5 text-xs font-bold uppercase text-white">
+              <span className="rounded bg-red-600 px-2 py-0.5 text-xs font-bold text-white">
                 Live
               </span>
             )}
@@ -65,7 +65,7 @@ export default async function SportsWatchPage({
         <div className="mt-8 flex flex-wrap gap-4">
           <Link
             href={sportsHref()}
-            className="rounded-full border border-white/15 px-4 py-2 text-sm text-white/70 transition hover:border-accent/50 hover:text-white"
+            className="rounded-full border border-glass-border px-4 py-2 text-sm text-ink-2 transition hover:border-accent/50 hover:text-white"
           >
             All sports
           </Link>
@@ -73,7 +73,7 @@ export default async function SportsWatchPage({
             href="https://ppv.st/"
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-full border border-white/15 px-4 py-2 text-sm text-white/70 transition hover:border-accent/50 hover:text-white"
+            className="rounded-full border border-glass-border px-4 py-2 text-sm text-ink-2 transition hover:border-accent/50 hover:text-white"
           >
             ppv.st
           </a>

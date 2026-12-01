@@ -26,12 +26,12 @@ export default function GlobalError({ error, reset }: ErrorPageProps) {
       </div>
 
       <h1 className="font-display relative mt-5 text-4xl font-semibold">Something went wrong</h1>
-      <p className="relative mt-2 max-w-md text-white/50">
+      <p className="relative mt-2 max-w-md text-ink-3">
         We hit an unexpected problem loading this page. It&apos;s been logged —
         try again, or head back home.
       </p>
       {error.digest && (
-        <p className="relative mt-2 text-xs text-white/30">Reference: {error.digest}</p>
+        <p className="relative mt-2 text-xs text-ink-4">Reference: {error.digest}</p>
       )}
       <div className="relative mt-6 flex flex-wrap items-center justify-center gap-3">
         <button
@@ -43,7 +43,7 @@ export default function GlobalError({ error, reset }: ErrorPageProps) {
         </button>
         <Link
           href="/"
-          className="rounded-2xl border border-white/10 px-6 py-2.5 font-medium text-white/80 transition hover:bg-white/5"
+          className="rounded-2xl border border-glass-border px-6 py-2.5 font-medium text-ink-1 transition hover:bg-white/5"
         >
           Back to home
         </Link>

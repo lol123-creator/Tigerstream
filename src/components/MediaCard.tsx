@@ -147,7 +147,7 @@ export const MediaCard = React.memo(function MediaCard({ item, priority, variant
         })()}
 
         {isUpcoming ? (
-          <span className="absolute top-2 right-2 z-10 rounded-md border border-white/20 bg-black/75 px-2 py-0.5 text-[11px] font-semibold text-ink-1">
+          <span className="absolute top-2 right-2 z-10 rounded-md border border-glass-border bg-black/75 px-2 py-0.5 text-[11px] font-semibold text-ink-1">
             Coming soon
           </span>
         ) : (
@@ -210,7 +210,7 @@ export const MediaCard = React.memo(function MediaCard({ item, priority, variant
         </div>
 
         {showTrailer && (
-          <div className="absolute bottom-2 left-2 flex items-center gap-1 rounded-md bg-black/70 px-2 py-1 text-[10px] font-medium text-white/80">
+          <div className="absolute bottom-2 left-2 flex items-center gap-1 rounded-md bg-black/70 px-2 py-1 text-[10px] font-medium text-ink-1">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M11 5 6 9H2v6h4l5 4V5Z" />
               <line x1="23" y1="9" x2="17" y2="15" />
