@@ -14,6 +14,8 @@ interface ScrollRowProps {
   className?: string;
   /** Optional controls (e.g. genre chips) shown between the header and the row. */
   toolbar?: ReactNode;
+  /** Small decoration shown right after the title (e.g. a kanji tag). */
+  titleAddon?: ReactNode;
 }
 
 function ChevronLeft() {
@@ -39,7 +41,7 @@ function ChevronRight() {
 // intentional drags quickly while giving normal clicks enough slack.
 const DRAG_THRESHOLD = 10;
 
-export function ScrollRow({ title, children, className, toolbar }: ScrollRowProps) {
+export function ScrollRow({ title, children, className, toolbar, titleAddon }: ScrollRowProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -207,7 +209,10 @@ export function ScrollRow({ title, children, className, toolbar }: ScrollRowProp
   return (
     <section className={className ?? 'mb-10'}>
       <div className="mb-4 flex items-center justify-between gap-4 px-4 sm:px-6">
-        <h2 className="font-display text-xl font-bold tracking-tight text-ink-1 md:text-2xl">{title}</h2>
+        <div className="flex items-baseline gap-3">
+          <h2 className="font-display text-xl font-bold tracking-tight text-ink-1 md:text-2xl">{title}</h2>
+          {titleAddon}
+        </div>
         <div className="flex shrink-0 items-center gap-2">
           <button type="button" onClick={() => scroll('left')} disabled={!canScrollLeft} aria-label={`Scroll ${title} left`} className="flex h-9 w-9 items-center justify-center rounded-full glass text-ink-1 transition-all duration-200 enabled:hover:border-accent/40 enabled:hover:bg-accent/15 enabled:hover:text-accent enabled:hover:shadow-glow disabled:cursor-not-allowed disabled:opacity-20"><ChevronLeft /></button>
           <button type="button" onClick={() => scroll('right')} disabled={!canScrollRight} aria-label={`Scroll ${title} right`} className="flex h-9 w-9 items-center justify-center rounded-full glass text-ink-1 transition-all duration-200 enabled:hover:border-accent/40 enabled:hover:bg-accent/15 enabled:hover:text-accent enabled:hover:shadow-glow disabled:cursor-not-allowed disabled:opacity-20"><ChevronRight /></button>

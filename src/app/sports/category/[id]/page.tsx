@@ -1,11 +1,6 @@
-import { SportEventCard } from '@/components/sports/SportEventCard';
-import { SportsCategoryNav } from '@/components/sports/SportsCategoryNav';
-import {
-  getPpvCategories,
-  getPpvCategory,
-  isStreamLive,
-  isStreamUpcoming,
-} from '@/lib/ppv/service';
+import { SportsBrowser } from '@/components/sports/SportsBrowser';
+import { getAllPpvStreams, getPpvCategories, getPpvCategory } from '@/lib/ppv/service';
+import { slimStream } from '@/lib/ppv/status';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
@@ -28,38 +23,27 @@ export default async function SportsCategoryPage({
 }) {
   const { id } = await params;
   const categoryId = Number(id);
-  const [categories, category] = await Promise.all([
+  const [categories, category, allStreams] = await Promise.all([
     getPpvCategories(),
     getPpvCategory(categoryId),
+    getAllPpvStreams(),
   ]);
 
   if (!category) notFound();
 
-  const streams = [...category.streams].sort((a, b) => {
-    const score = (s: typeof a) => {
-      if (isStreamLive(s)) return 0;
-      if (isStreamUpcoming(s)) return 1;
-      return 2;
-    };
-    const diff = score(a) - score(b);
-    if (diff !== 0) return diff;
-    return a.starts_at - b.starts_at;
-  });
-
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-16 pt-24 sm:px-6">
-      <h1 className="font-display mb-2 text-4xl font-bold tracking-tight md:text-5xl">{category.category}</h1>
-      <p className="mb-6 text-sm text-ink-3">{streams.length} events</p>
+    <div className="mx-auto max-w-7xl px-4 pb-16 pt-28 sm:px-6">
+      <h1 className="font-display mb-1 text-4xl font-bold tracking-tight md:text-5xl">{category.category}</h1>
+      <p className="mb-8 text-sm text-ink-3">
+        {category.streams.length} {category.streams.length === 1 ? 'event' : 'events'} · switch sport anytime with the pills below
+      </p>
 
-      <div className="sticky top-[4.25rem] z-40 -mx-4 mb-8 border-b border-line glass-strong px-4 py-3 sm:-mx-6 sm:px-6">
-        <SportsCategoryNav categories={categories} activeId={categoryId} />
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {streams.map((stream) => (
-          <SportEventCard key={stream.id} stream={stream} variant="grid" />
-        ))}
-      </div>
+      <SportsBrowser
+        streams={allStreams.map(slimStream)}
+        categories={categories.map((c) => ({ id: c.id, name: c.category, count: c.streams.length }))}
+        serverNow={Math.floor(Date.now() / 1000)}
+        initialCategory={categoryId}
+      />
     </div>
   );
 }
