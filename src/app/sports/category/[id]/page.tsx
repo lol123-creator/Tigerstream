@@ -32,7 +32,18 @@ export default async function SportsCategoryPage({
   if (!category) notFound();
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-16 pt-28 sm:px-6">
+    <div className="theme-arena relative isolate pb-16">
+      <div
+        aria-hidden="true"
+        data-lite-hide="true"
+        className="arena-aurora pointer-events-none absolute inset-x-0 top-0 -z-10 h-[130vh]"
+      />
+      <div
+        aria-hidden="true"
+        data-lite-hide="true"
+        className="arena-beams pointer-events-none absolute inset-x-0 top-0 -z-10 h-[80vh]"
+      />
+    <div className="mx-auto max-w-7xl px-4 pt-28 sm:px-6">
       <h1 className="font-display mb-1 text-4xl font-bold tracking-tight md:text-5xl">{category.category}</h1>
       <p className="mb-8 text-sm text-ink-3">
         {category.streams.length} {category.streams.length === 1 ? 'event' : 'events'} · switch sport anytime with the pills below
@@ -44,6 +55,7 @@ export default async function SportsCategoryPage({
         serverNow={Math.floor(Date.now() / 1000)}
         initialCategory={categoryId}
       />
+    </div>
     </div>
   );
 }

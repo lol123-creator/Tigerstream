@@ -348,3 +348,99 @@ html[data-lite='true'] .anime-halftone,
 html[data-lite='true'] .anime-speedlines {
   display: none !important;
 }
+
+/* ── Section themes ────────────────────────────────────────────────
+   Each section re-colours the whole accent by wrapping itself in one of
+   these classes (same trick as .theme-anime). Home keeps the default blue. */
+.theme-cinema {
+  --accent-rgb: 245 181 68;
+  --accent-hover-rgb: 222 156 40;
+  background-color: #100b08;
+}
+.theme-series {
+  --accent-rgb: 139 124 255;
+  --accent-hover-rgb: 112 96 240;
+  background-color: #0a0a1c;
+}
+.theme-arena {
+  --accent-rgb: 255 98 56;
+  --accent-hover-rgb: 232 72 32;
+  background-color: #10090a;
+}
+.theme-genres {
+  --accent-rgb: 45 212 191;
+  --accent-hover-rgb: 20 184 166;
+  background-color: #06121a;
+}
+
+.cinema-aurora {
+  background:
+    radial-gradient(50% 40% at 15% 5%, rgba(245, 181, 68, 0.28), transparent 70%),
+    radial-gradient(45% 45% at 90% 20%, rgba(190, 70, 40, 0.24), transparent 70%),
+    radial-gradient(50% 40% at 55% 85%, rgba(245, 181, 68, 0.1), transparent 70%);
+}
+.series-aurora {
+  background:
+    radial-gradient(50% 40% at 12% 8%, rgba(139, 124, 255, 0.34), transparent 70%),
+    radial-gradient(45% 45% at 88% 18%, rgba(34, 211, 238, 0.2), transparent 70%),
+    radial-gradient(50% 40% at 60% 80%, rgba(99, 102, 241, 0.16), transparent 70%);
+}
+.arena-aurora {
+  background:
+    radial-gradient(50% 40% at 15% 5%, rgba(255, 98, 56, 0.3), transparent 70%),
+    radial-gradient(45% 45% at 88% 20%, rgba(30, 64, 175, 0.3), transparent 70%),
+    radial-gradient(50% 40% at 55% 85%, rgba(255, 98, 56, 0.1), transparent 70%);
+}
+.genres-aurora {
+  background:
+    radial-gradient(50% 40% at 10% 6%, rgba(45, 212, 191, 0.3), transparent 70%),
+    radial-gradient(45% 45% at 90% 14%, rgba(168, 85, 247, 0.28), transparent 70%),
+    radial-gradient(50% 40% at 50% 85%, rgba(236, 72, 153, 0.14), transparent 70%);
+}
+
+/* Stadium floodlight beams for the sports page. */
+.arena-beams {
+  background: repeating-conic-gradient(
+    from 180deg at 50% -8%,
+    rgba(255, 255, 255, 0.06) 0deg 3deg,
+    transparent 3deg 13deg
+  );
+  -webkit-mask-image: radial-gradient(70% 75% at 50% 0%, black 5%, transparent 70%);
+  mask-image: radial-gradient(70% 75% at 50% 0%, black 5%, transparent 70%);
+}
+
+/* Film-strip perforations along the bottom of the cinema hero. */
+.filmstrip {
+  height: 22px;
+  background-color: rgba(0, 0, 0, 0.72);
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 10px,
+    rgba(255, 255, 255, 0.7) 10px 24px,
+    transparent 24px 34px
+  );
+  background-size: 34px 8px;
+  background-repeat: repeat-x;
+  background-position: 0 7px;
+}
+
+/* Faint CRT-style lines for the series hero. */
+.scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.05) 0,
+    rgba(255, 255, 255, 0.05) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+
+.outline-word {
+  color: transparent;
+  -webkit-text-stroke: 2px rgb(var(--accent-rgb) / 0.4);
+}
+
+html[data-lite='true'] .arena-beams,
+html[data-lite='true'] .scanlines {
+  display: none !important;
+}

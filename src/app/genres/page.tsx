@@ -1,145 +1,189 @@
 import Link from 'next/link';
-import { getMovieGenres, getTvGenres } from '@/lib/tmdb/service';
-import { MOVIE_CURATED_GENRES, TV_CURATED_GENRES } from '@/lib/tmdb/genres';
+import { GenreAtlas, type AtlasGenre } from '@/components/genres/GenreAtlas';
+import { RandomGenreButton } from '@/components/genres/RandomGenreButton';
+import { MediaRow } from '@/components/MediaRow';
 import { getGenreIcon } from '@/lib/genreIcons';
-import { ScrollReveal } from '@/components/ScrollReveal';
+import { genreLook, getMood, MOODS } from '@/lib/genreStyle';
+import { MOVIE_CURATED_GENRES, TV_CURATED_GENRES } from '@/lib/tmdb/genres';
+import {
+  getDiscoverMovies,
+  getDiscoverTv,
+  getMovieGenres,
+  getTvGenres,
+} from '@/lib/tmdb/service';
+import type { MediaItem } from '@/types/media';
 import type { Metadata } from 'next';
-import type { CSSProperties } from 'react';
 
 export const metadata: Metadata = {
   title: 'Browse by Genre',
+  description: 'Find something to watch by mood or genre.',
 };
 
-export const revalidate = 86400;
+// Kid mode reads a cookie inside the discover helpers, so this renders per
+// request; the underlying TMDB fetches are still cached.
+export const dynamic = 'force-dynamic';
 
-function GenreCard({
-  href,
-  name,
-  index,
-  curated = false,
+export default async function GenresPage({
+  searchParams,
 }: {
-  href: string;
-  name: string;
-  index: number;
-  curated?: boolean;
+  searchParams: Promise<{ type?: string; mood?: string }>;
 }) {
-  const icon = getGenreIcon(name);
-  const style = { '--i': index } as CSSProperties;
+  const { type: typeParam, mood: moodParam } = await searchParams;
+  const type: 'movie' | 'tv' = typeParam === 'tv' ? 'tv' : 'movie';
+  const mood = getMood(moodParam);
+
+  const genreList = type === 'movie' ? await getMovieGenres() : await getTvGenres();
+  const curated = type === 'movie' ? MOVIE_CURATED_GENRES : TV_CURATED_GENRES;
+
+  // Posters for each tile (one cached discover call per genre).
+  const posterLists = await Promise.all(
+    genreList.map(async (g) => {
+      try {
+        const items: MediaItem[] =
+          type === 'movie' ? await getDiscoverMovies(g.id, 1) : await getDiscoverTv(g.id, 1);
+        return items
+          .map((i) => i.poster_path)
+          .filter((p): p is string => Boolean(p))
+          .slice(0, 3);
+      } catch {
+        return [] as string[];
+      }
+    }),
+  );
+  const atlas: AtlasGenre[] = genreList.map((g, i) => ({ id: g.id, name: g.name, posters: posterLists[i] }));
+
+  let moodMovies: MediaItem[] = [];
+  let moodTv: MediaItem[] = [];
+  if (mood) {
+    [moodMovies, moodTv] = await Promise.all([
+      getDiscoverMovies(mood.movie, 1).catch(() => [] as MediaItem[]),
+      getDiscoverTv(mood.tv, 1).catch(() => [] as MediaItem[]),
+    ]);
+  }
+
+  const base = type === 'tv' ? '/genres?type=tv' : '/genres';
+  const typeHref = (t: 'movie' | 'tv') => (t === 'tv' ? '/genres?type=tv' : '/genres');
+  const randomHrefs = atlas.map((g) => `/${type === 'movie' ? 'movies' : 'tv'}/genre/${g.id}`);
 
   return (
-    <Link
-      href={href}
-      style={style}
-      className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border p-4 transition-all duration-300 hover:-translate-y-1 sm:p-5 ${
-        curated
-          ? 'border-accent/20 bg-accent/[0.06] hover:border-accent/50 hover:bg-accent/[0.12] hover:shadow-glow'
-          : 'border-glass-border bg-white/[0.03] hover:border-accent/40 hover:bg-white/[0.06] hover:shadow-glow'
-      }`}
-    >
-      {/* faint glow that blooms in on hover, matches the ambient-glow used elsewhere */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-accent/0 blur-2xl transition-all duration-300 group-hover:bg-accent/20"
+    <div className="theme-genres relative isolate pb-24">
+      <div
+        aria-hidden="true"
+        data-lite-hide="true"
+        className="genres-aurora pointer-events-none absolute inset-x-0 top-0 -z-10 h-[120vh]"
       />
-      <span className="relative text-2xl sm:text-3xl">{icon}</span>
-      <span className="relative mt-4 text-sm font-medium leading-tight text-ink-1 transition-colors group-hover:text-white sm:text-base">
-        {name}
-      </span>
-    </Link>
-  );
-}
 
-function SectionHeading({ eyebrow, title }: { eyebrow: string; title: string }) {
-  return (
-    <div className="mb-5 flex items-baseline gap-3">
-      <h2 className="font-display text-xl font-semibold text-white sm:text-2xl">{title}</h2>
-      <span className="text-xs tracking-[0.2em] text-accent/70">{eyebrow}</span>
-    </div>
-  );
-}
+      <div className="mx-auto max-w-7xl px-4 pt-28 sm:px-6">
+        {/* Hero */}
+        <header className="mb-12 max-w-3xl">
+          <h1 className="font-display text-5xl font-bold leading-[0.98] tracking-tight text-white md:text-7xl">
+            What are you
+            <span className="anime-gradient-text block">in the mood for?</span>
+          </h1>
+          <p className="mt-5 max-w-xl text-base text-ink-2">
+            Pick a mood and we’ll line up something that fits, or dive into the atlas and explore every
+            genre by its top posters.
+          </p>
 
-export default async function GenresPage() {
-  const [movieGenres, tvGenres] = await Promise.all([
-    getMovieGenres(),
-    getTvGenres(),
-  ]);
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div className="glass flex items-center gap-1 rounded-full p-1" role="tablist" aria-label="Movies or TV">
+              {(['movie', 'tv'] as const).map((t) => (
+                <Link
+                  key={t}
+                  href={typeHref(t)}
+                  role="tab"
+                  aria-selected={type === t}
+                  className={`rounded-full px-5 py-1.5 text-sm font-semibold transition-all ${
+                    type === t ? 'bg-accent text-[#0A1F2B] shadow-glow' : 'text-ink-2 hover:text-ink-1'
+                  }`}
+                >
+                  {t === 'movie' ? 'Movies' : 'TV Shows'}
+                </Link>
+              ))}
+            </div>
+            <RandomGenreButton hrefs={randomHrefs} />
+          </div>
+        </header>
 
-  return (
-    <div className="mx-auto max-w-7xl px-4 pb-24 pt-28 sm:px-6">
-      {/* Hero */}
-      <div className="relative mb-16 overflow-hidden rounded-3xl border border-glass-border bg-white/[0.02] px-6 py-12 text-center sm:py-16">
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-0 bg-ambient-glow opacity-80"
-        />
-        <p className="relative mb-3 text-xs font-semibold tracking-[0.3em] text-accent/80">
-          Explore
-        </p>
-        <h1 className="font-display relative bg-gradient-to-b from-white to-white/60 bg-clip-text text-4xl font-bold tracking-tight text-transparent sm:text-6xl">
-          Genres
-        </h1>
-        <p className="relative mx-auto mt-4 max-w-xl text-sm text-ink-3 sm:text-base">
-          Every mood, every world. Pick a genre and jump straight into movies or TV shows that fit it.
-        </p>
+        {/* Moods */}
+        <section aria-label="Pick a mood" className="mb-14">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-9">
+            {MOODS.map((m) => {
+              const on = mood?.slug === m.slug;
+              return (
+                <Link
+                  key={m.slug}
+                  href={`${base}${base.includes('?') ? '&' : '?'}mood=${m.slug}#mood-results`}
+                  aria-current={on}
+                  className={`group glass flex flex-col items-center gap-1.5 rounded-2xl px-3 py-4 text-center transition-all duration-300 hover:-translate-y-1 hover:border-accent/50 hover:shadow-glow ${
+                    on ? 'border-accent/70 bg-accent/15 shadow-glow' : ''
+                  }`}
+                >
+                  <span className="text-3xl transition-transform duration-300 group-hover:scale-125" aria-hidden="true">
+                    {m.emoji}
+                  </span>
+                  <span className={`text-sm font-semibold leading-tight ${on ? 'text-accent' : 'text-ink-1'}`}>{m.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
 
-        {/* quick jump */}
-        <div className="relative mt-8 flex flex-wrap items-center justify-center gap-2">
-          <a
-            href="#movie-genres"
-            className="rounded-full border border-glass-border bg-white/[0.04] px-4 py-1.5 text-xs font-medium text-ink-2 transition hover:border-accent/50 hover:text-white"
-          >
-            🎬 Movies
-          </a>
-          <a
-            href="#tv-genres"
-            className="rounded-full border border-glass-border bg-white/[0.04] px-4 py-1.5 text-xs font-medium text-ink-2 transition hover:border-accent/50 hover:text-white"
-          >
-            📺 TV Shows
-          </a>
-        </div>
+        {mood && (
+          <section id="mood-results" className="mb-16 scroll-mt-28">
+            <div className="glass mb-6 flex flex-wrap items-center justify-between gap-3 rounded-3xl px-6 py-5">
+              <div className="flex items-center gap-4">
+                <span className="text-4xl" aria-hidden="true">{mood.emoji}</span>
+                <div>
+                  <h2 className="font-display text-2xl font-bold text-ink-1">{mood.label}</h2>
+                  <p className="text-sm text-ink-3">{mood.blurb}</p>
+                </div>
+              </div>
+              <Link href={base} className="text-sm font-medium text-accent transition hover:underline">
+                Clear mood
+              </Link>
+            </div>
+            <MediaRow title="Movies for this mood" items={moodMovies.slice(0, 18)} />
+            <MediaRow title="TV for this mood" items={moodTv.slice(0, 18)} />
+          </section>
+        )}
+
+        {/* Atlas */}
+        <section aria-label="All genres" className="mb-16">
+          <h2 className="font-display mb-5 text-2xl font-bold tracking-tight text-ink-1 md:text-3xl">
+            The genre atlas
+            <span className="ml-3 text-base font-medium text-ink-3">{atlas.length} genres</span>
+          </h2>
+          <GenreAtlas genres={atlas} type={type} />
+        </section>
+
+        {/* Curated collections */}
+        <section aria-label="Collections">
+          <h2 className="font-display mb-5 text-2xl font-bold tracking-tight text-ink-1 md:text-3xl">
+            Hand-picked collections
+          </h2>
+          <div className="flex flex-wrap gap-3">
+            {curated.map((c) => {
+              const look = genreLook(c.name);
+              return (
+                <Link
+                  key={c.id}
+                  href={`/${type === 'movie' ? 'movies' : 'tv'}/genre/${c.id}`}
+                  className="group glass relative overflow-hidden rounded-full px-5 py-3 text-sm font-semibold text-ink-1 transition-all duration-300 hover:-translate-y-0.5 hover:border-transparent"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 -z-10 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                    style={{ background: `linear-gradient(120deg, ${look.from}, ${look.to})` }}
+                  />
+                  <span className="mr-2" aria-hidden="true">{getGenreIcon(c.name)}</span>
+                  {c.name}
+                </Link>
+              );
+            })}
+          </div>
+        </section>
       </div>
-
-      {/* Movie genres */}
-      <section id="movie-genres" className="mb-20 scroll-mt-24">
-        <SectionHeading eyebrow={`${movieGenres.length} genres`} title="Movie genres" />
-        <ScrollReveal className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-          {movieGenres.map((g, i) => (
-            <GenreCard key={g.id} href={`/movies/genre/${g.id}`} name={g.name} index={i} />
-          ))}
-        </ScrollReveal>
-
-        <div className="mb-4 mt-10 flex items-baseline gap-3">
-          <h3 className="text-sm font-medium tracking-wide text-ink-3">
-            Curated collections
-          </h3>
-        </div>
-        <ScrollReveal className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-          {MOVIE_CURATED_GENRES.map((g, i) => (
-            <GenreCard key={g.id} href={`/movies/genre/${g.id}`} name={g.name} index={i} curated />
-          ))}
-        </ScrollReveal>
-      </section>
-
-      {/* TV genres */}
-      <section id="tv-genres" className="scroll-mt-24">
-        <SectionHeading eyebrow={`${tvGenres.length} genres`} title="TV genres" />
-        <ScrollReveal className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-          {tvGenres.map((g, i) => (
-            <GenreCard key={g.id} href={`/tv/genre/${g.id}`} name={g.name} index={i} />
-          ))}
-        </ScrollReveal>
-
-        <div className="mb-4 mt-10 flex items-baseline gap-3">
-          <h3 className="text-sm font-medium tracking-wide text-ink-3">
-            Curated collections
-          </h3>
-        </div>
-        <ScrollReveal className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-          {TV_CURATED_GENRES.map((g, i) => (
-            <GenreCard key={g.id} href={`/tv/genre/${g.id}`} name={g.name} index={i} curated />
-          ))}
-        </ScrollReveal>
-      </section>
     </div>
   );
 }

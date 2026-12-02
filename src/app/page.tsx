@@ -8,6 +8,7 @@ import { MediaRow } from '@/components/MediaRow';
 import { GenreFilterRow } from '@/components/GenreFilterRow';
 import { TopTenRow } from '@/components/TopTenRow';
 import { SportsRow } from '@/components/sports/SportsRow';
+import { SectionTiles } from '@/components/SectionTiles';
 import { HomeMoreRows } from '@/components/HomeMoreRows';
 import { HomeMoreRowsSkeleton } from '@/components/HomeMoreRowsSkeleton';
 import { getHomeSportsRow } from '@/lib/ppv/service';
@@ -60,6 +61,7 @@ export default async function HomePage() {
           aria-hidden
           className="pointer-events-none absolute inset-x-0 -top-40 -z-10 h-96 bg-ambient-glow opacity-90"
         />
+        <SectionTiles />
         <FavoritesRow />
         <ContinueWatchingRow />
         <RecentlyViewedRow />

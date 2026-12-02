@@ -1,4 +1,5 @@
 import { BrowseTitleList } from '@/components/BrowseTitleList';
+import { GenreBanner } from '@/components/genres/GenreBanner';
 import { GenreChips } from '@/components/GenreChips';
 import { MediaGrid } from '@/components/MediaGrid';
 import { Pagination } from '@/components/Pagination';
@@ -41,16 +42,19 @@ export default async function MovieGenrePage({
 
   return (
     <div className="mx-auto max-w-7xl px-4 pb-16 pt-24 sm:px-6">
-      <h1 className="font-display mb-2 text-4xl font-bold tracking-tight md:text-5xl">{name} Movies</h1>
-      <p className="mb-6 text-sm text-ink-3">
-        Page {currentPage} of {totalPages} · scroll down to browse
-      </p>
+      <GenreBanner
+        name={name}
+        type="movie"
+        posters={movies.map((m) => m.poster_path).filter((x): x is string => Boolean(x)).slice(0, 3)}
+        page={currentPage}
+        totalPages={totalPages}
+      />
       {/* top-16 matches the navbar's fixed h-16 exactly, and the
           lighter/blurred background reads as frosted glass instead of
           a solid bar - this page had never gotten the same fix applied
           to the main /movies "All" view, so switching to a specific
           genre reverted to the old gap + opaque bar. */}
-      <div className="sticky top-16 z-40 -mx-4 mb-8 border-b border-glass-border glass px-4 py-3 sm:-mx-6 sm:px-6">
+      <div className="sticky top-[4.5rem] z-40 mb-8 rounded-3xl glass p-3">
         <p className="mb-2 text-sm font-medium text-ink-2">Switch genre</p>
         <GenreChips type="movie" genres={allGenres} activeId={id} />
       </div>

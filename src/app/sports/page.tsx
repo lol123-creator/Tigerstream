@@ -29,7 +29,17 @@ export default async function SportsPage() {
     .slice(0, 3);
 
   return (
-    <div className="pb-16">
+    <div className="theme-arena relative isolate pb-16">
+      <div
+        aria-hidden="true"
+        data-lite-hide="true"
+        className="arena-aurora pointer-events-none absolute inset-x-0 top-0 -z-10 h-[130vh]"
+      />
+      <div
+        aria-hidden="true"
+        data-lite-hide="true"
+        className="arena-beams pointer-events-none absolute inset-x-0 top-0 -z-10 h-[80vh]"
+      />
       {featured && <SportsHero stream={featured} others={others} />}
 
       <div id="events" className={`mx-auto max-w-7xl px-4 sm:px-6 ${featured ? 'pt-10' : 'pt-28'}`}>
