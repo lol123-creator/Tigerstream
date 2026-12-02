@@ -5,7 +5,7 @@ Stream movies and TV with TMDB browse/search and continue watching.
 ## Run locally
 
 ```powershell
-cd C:\Users\clare\.cursor\projects\empty-window
+cd C:\Users\USER\.cursor\projects\empty-window
 npm.cmd install
 ```
 
