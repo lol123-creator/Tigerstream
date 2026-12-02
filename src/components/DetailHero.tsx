@@ -3,12 +3,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { tmdbImage } from "@/lib/tmdb-images";
 import type { MediaItem } from "@/types/media";
 import { watchMovieHref, watchTvHref } from "@/lib/routes";
 import { TrailerModal } from "@/components/TrailerModal";
 import { BackButton } from "@/components/BackButton";
+import { useYouTubeBridge } from "@/lib/useYouTubeBridge";
 
 interface DetailHeroProps {
   item: MediaItem;
@@ -34,7 +35,41 @@ export function DetailHero({
   const finalHref = playHref ?? defaultPlay;
   const isDisabled = disablePlay || !finalHref;
   const trailerKey = "trailer_key" in item ? item.trailer_key : undefined;
+  const videos =
+    "videos" in item && item.videos && item.videos.length > 0
+      ? item.videos
+      : trailerKey
+        ? [{ key: trailerKey, name: "Trailer", type: "Trailer", official: false }]
+        : [];
   const [showTrailer, setShowTrailer] = useState(false);
+
+  // Netflix-style ambient trailer: after a short pause a muted, looping
+  // trailer fades in over the backdrop - but only when it will actually
+  // play (not Lite Mode, Data Saver or reduced motion) and only once
+  // YouTube confirms playback started, so a blocked embed never shows a
+  // black box.
+  const [ambientOn, setAmbientOn] = useState(false);
+  const [ambientPlaying, setAmbientPlaying] = useState(false);
+  const [muted, setMuted] = useState(true);
+  const ambient = useYouTubeBridge({
+    onState: (st) => {
+      if (st === 1) setAmbientPlaying(true);
+    },
+    onError: () => {
+      setAmbientOn(false);
+      setAmbientPlaying(false);
+    },
+  });
+
+  useEffect(() => {
+    if (!trailerKey) return;
+    const lite = document.documentElement.dataset.lite === "true";
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (lite || reduced || saveData) return;
+    const t = setTimeout(() => setAmbientOn(true), 2500);
+    return () => clearTimeout(t);
+  }, [trailerKey]);
 
   // Both images fall back to a placeholder on load failure - a stale
   // TMDB path, CDN hiccup, or missing artwork - instead of leaving a
@@ -75,6 +110,30 @@ export function DetailHero({
         sizes="100vw"
         onError={() => setBackdropSrc(PLACEHOLDER)}
       />
+
+      {ambientOn && trailerKey && !showTrailer && (
+        <div
+          className={`pointer-events-none absolute inset-0 overflow-hidden transition-opacity duration-1000 ${
+            ambientPlaying ? "opacity-100" : "opacity-0"
+          }`}
+          style={{
+            maskImage: "linear-gradient(to bottom, black 0%, black 72%, transparent 100%)",
+            WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 72%, transparent 100%)",
+          }}
+          data-lite-hide="true"
+        >
+          <iframe
+            ref={ambient.ref}
+            onLoad={ambient.onLoad}
+            title=""
+            aria-hidden="true"
+            tabIndex={-1}
+            src={`https://www.youtube-nocookie.com/embed/${trailerKey}?autoplay=1&mute=1&controls=0&modestbranding=1&loop=1&playlist=${trailerKey}&playsinline=1&rel=0&iv_load_policy=3&disablekb=1&enablejsapi=1`}
+            allow="autoplay; encrypted-media"
+            className="absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-full min-w-[177.78vh] -translate-x-1/2 -translate-y-1/2 scale-[1.15]"
+          />
+        </div>
+      )}
       <div
         className="absolute inset-0"
         style={{
@@ -152,7 +211,7 @@ export function DetailHero({
                 {playLabel}
               </Link>
             )}
-            {trailerKey && (
+            {videos.length > 0 && (
               <button
                 onClick={() => setShowTrailer(true)}
                 className="inline-flex w-fit items-center gap-2 glass rounded-xl px-6 py-3 font-semibold text-white transition hover:bg-white/15"
@@ -162,6 +221,9 @@ export function DetailHero({
                   <rect x="2" y="6" width="14" height="12" rx="2" />
                 </svg>
                 Watch Trailer
+                {videos.length > 1 && (
+                  <span className="rounded-full bg-white/15 px-2 py-0.5 text-xs font-semibold">{videos.length}</span>
+                )}
               </button>
             )}
           </div>
@@ -169,7 +231,23 @@ export function DetailHero({
       </div>
 
       {showTrailer && (
-        <TrailerModal trailerKey={trailerKey!} onClose={() => setShowTrailer(false)} />
+        <TrailerModal videos={videos} title={item.title} onClose={() => setShowTrailer(false)} />
+      )}
+
+      {ambientOn && ambientPlaying && !showTrailer && (
+        <button
+          type="button"
+          onClick={() => {
+            const next = !muted;
+            setMuted(next);
+            ambient.command(next ? "mute" : "unMute");
+          }}
+          aria-label={muted ? "Turn trailer sound on" : "Turn trailer sound off"}
+          className="glass absolute bottom-6 right-4 z-20 flex h-11 w-11 items-center justify-center rounded-full text-ink-1 transition hover:bg-white/15 sm:right-8"
+          data-lite-hide="true"
+        >
+          {muted ? "🔇" : "🔊"}
+        </button>
       )}
     </section>
   );

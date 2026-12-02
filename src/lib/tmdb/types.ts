@@ -32,9 +32,20 @@ export interface TmdbMovieSummary {
   vote_average: number;
   genre_ids?: number[];
   original_language?: string;
+  videos?: { results: TmdbVideo[] };
 }
 
-export interface TmdbVideo { id: string; key: string; name: string; site: string; type: string; official?: boolean; }
+export interface TmdbVideo {
+  id: string;
+  key: string;
+  name: string;
+  site: string;
+  type: string;
+  official?: boolean;
+  iso_639_1?: string;
+  size?: number;
+  published_at?: string;
+}
 
 /**
  * A single regional release entry from TMDB's /movie/{id}/release_dates

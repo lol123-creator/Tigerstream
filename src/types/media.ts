@@ -1,3 +1,11 @@
+/** A playable YouTube video for a title (trailer, teaser, clip...). */
+export interface TrailerVideo {
+  key: string;
+  name: string;
+  type: string;
+  official: boolean;
+}
+
 export type MediaType = 'movie' | 'tv';
 
 export interface Cast {
@@ -10,6 +18,8 @@ export interface Cast {
 
 export interface Movie {
   trailer_key?: string;
+  /** Ranked list of YouTube videos (best trailer first). */
+  videos?: TrailerVideo[];
   id: number;
   type: 'movie';
   title: string;
@@ -53,6 +63,8 @@ export interface Season {
 
 export interface TvShow {
   trailer_key?: string;
+  /** Ranked list of YouTube videos (best trailer first). */
+  videos?: TrailerVideo[];
   id: number;
   type: 'tv';
   title: string;

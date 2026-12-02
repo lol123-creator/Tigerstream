@@ -1,4 +1,5 @@
 import type { Cast, Episode, MediaItem, Movie, Season, TvShow } from '@/types/media';
+import { rankVideos } from '@/lib/tmdb/videos';
 import type {
   TmdbCast,
   TmdbMovieDetail,
@@ -63,9 +64,8 @@ function resolveReleaseDate(m: TmdbMovieDetail): string {
 }
 
 export function mapMovieSummary(m: TmdbMovieSummary, genres: string[] = []): Movie {
-  const trailer = (m.videos?.results || [])
-    .find((v) => v.site === 'YouTube' && (v.type === 'Trailer' || v.type === 'Teaser'))
-    ?.key;
+  const ranked = rankVideos(m.videos?.results);
+  const trailer = ranked[0]?.key;
 
   return {
     id: m.id,
@@ -81,6 +81,7 @@ export function mapMovieSummary(m: TmdbMovieSummary, genres: string[] = []): Mov
     genre_ids: m.genre_ids,
     original_language: m.original_language,
     trailer_key: trailer || undefined,
+    videos: ranked.length > 0 ? ranked : undefined,
   };
 }
 
@@ -88,9 +89,8 @@ export function mapMovieDetail(
   m: TmdbMovieDetail,
   cast?: TmdbCast[],
 ): Movie {
-  const trailer = (m.videos?.results || [])
-    .find((v) => v.site === 'YouTube' && (v.type === 'Trailer' || v.type === 'Teaser'))
-    ?.key;
+  const ranked = rankVideos(m.videos?.results);
+  const trailer = ranked[0]?.key;
 
   return {
     ...mapMovieSummary(m, genreNames(m.genres)),
@@ -100,6 +100,7 @@ export function mapMovieDetail(
     cast: mapCast(cast),
     status: (m.status as any) || undefined,
     trailer_key: trailer || undefined,
+    videos: ranked.length > 0 ? ranked : undefined,
   };
 }
 
@@ -122,9 +123,8 @@ export function mapTvSummary(t: TmdbTvSummary, genres: string[] = []): TvShow {
 
 /** Hero banner: full metadata without loading every episode. */
 export function mapTvHeroDetail(t: TmdbTvDetail): TvShow {
-  const trailer = (t.videos?.results || [])
-    .find((v) => v.site === 'YouTube' && (v.type === 'Trailer' || v.type === 'Teaser'))
-    ?.key;
+  const ranked = rankVideos(t.videos?.results);
+  const trailer = ranked[0]?.key;
 
   return {
     ...mapTvSummary(
@@ -143,6 +143,7 @@ export function mapTvHeroDetail(t: TmdbTvDetail): TvShow {
     tagline: t.tagline || undefined,
     seasons: [],
     trailer_key: trailer || undefined,
+    videos: ranked.length > 0 ? ranked : undefined,
   };
 }
 
@@ -172,9 +173,8 @@ export function mapTvDetail(
       ),
     }));
 
-  const trailer = (t.videos?.results || [])
-    .find((v) => v.site === 'YouTube' && (v.type === 'Trailer' || v.type === 'Teaser'))
-    ?.key;
+  const ranked = rankVideos(t.videos?.results);
+  const trailer = ranked[0]?.key;
 
   return {
     ...mapTvSummary(t, genreNames(t.genres)),
@@ -183,6 +183,7 @@ export function mapTvDetail(
     cast: mapCast(cast),
     status: (t.status as any) || undefined,
     trailer_key: trailer || undefined,
+    videos: ranked.length > 0 ? ranked : undefined,
   };
 }
 

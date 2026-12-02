@@ -416,7 +416,7 @@ export async function getMovieById(id: number): Promise<Movie | null> {
   try {
     const data = await tmdbFetch<TmdbMovieDetail>(
       `/movie/${id}`,
-      { append_to_response: "credits,videos,release_dates" },
+      { append_to_response: "credits,videos,release_dates", include_video_language: "en,null" },
     );
     const movie = mapMovieDetail(data, data.credits?.cast);
     if (await isDetailBlockedForKid(movie.genres)) return null;
@@ -468,7 +468,7 @@ export async function getTvShowById(id: number): Promise<TvShow | null> {
   try {
     const show = await tmdbFetch<TmdbTvDetail>(
       `/tv/${id}`,
-      { append_to_response: "credits,videos" },
+      { append_to_response: "credits,videos", include_video_language: "en,null" },
     );
     const seasonNumbers = show.seasons
       .filter((s) => s.season_number > 0 && s.episode_count > 0)
