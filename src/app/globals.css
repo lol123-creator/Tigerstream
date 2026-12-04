@@ -444,3 +444,19 @@ html[data-lite='true'] .arena-beams,
 html[data-lite='true'] .scanlines {
   display: none !important;
 }
+
+/* ── TV / console mode ─────────────────────────────────────────── */
+html[data-tv='true'] {
+  font-size: 112.5%;
+}
+html[data-tv='true'] :focus-visible {
+  outline: 4px solid rgb(var(--accent-rgb));
+  outline-offset: 4px;
+  border-radius: 14px;
+}
+html[data-tv='true'] a:focus-visible,
+html[data-tv='true'] button:focus-visible {
+  transform: scale(1.05);
+  transition: transform 0.15s ease-out;
+  z-index: 5;
+}

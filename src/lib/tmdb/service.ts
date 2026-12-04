@@ -468,7 +468,7 @@ export async function getTvShowById(id: number): Promise<TvShow | null> {
   try {
     const show = await tmdbFetch<TmdbTvDetail>(
       `/tv/${id}`,
-      { append_to_response: "credits,videos", include_video_language: "en,null" },
+      { append_to_response: "credits,videos,content_ratings", include_video_language: "en,null" },
     );
     const seasonNumbers = show.seasons
       .filter((s) => s.season_number > 0 && s.episode_count > 0)
@@ -945,4 +945,43 @@ export async function getTvByGenrePage(
     totalPages: Math.min(data.total_pages ?? 1, 500),
     currentPage: page,
   };
+}
+
+export interface MovieCollection {
+  id: number;
+  name: string;
+  overview: string;
+  poster_path: string | null;
+  backdrop_path: string | null;
+  /** In release order, oldest first. */
+  movies: Movie[];
+}
+
+/** A franchise (e.g. "The Dark Knight Collection") with its films in order. */
+export async function getCollection(id: number): Promise<MovieCollection | null> {
+  if (!isTmdbEnabled()) return null;
+  try {
+    const data = await tmdbFetch<{
+      id: number;
+      name: string;
+      overview: string;
+      poster_path: string | null;
+      backdrop_path: string | null;
+      parts: TmdbMovieSummary[];
+    }>(`/collection/${id}`);
+    const movies = (data.parts ?? [])
+      .filter((p) => p.release_date)
+      .sort((a, b) => a.release_date.localeCompare(b.release_date))
+      .map((p) => mapMovieSummary(p));
+    return {
+      id: data.id,
+      name: data.name,
+      overview: data.overview ?? '',
+      poster_path: data.poster_path,
+      backdrop_path: data.backdrop_path,
+      movies: await filterKidSafe(movies),
+    };
+  } catch {
+    return null;
+  }
 }

@@ -177,6 +177,14 @@ export function DetailHero({
             <span className="text-accent font-medium">
               ★ {item.vote_average.toFixed(1)}
             </span>
+            {"certification" in item && item.certification && (
+              <span
+                className="rounded-md border border-white/40 px-1.5 py-0.5 text-xs font-semibold text-ink-1"
+                title="Age rating"
+              >
+                {item.certification}
+              </span>
+            )}
             {item.genres.map((g) => (
               <span key={g}>{g}</span>
             ))}

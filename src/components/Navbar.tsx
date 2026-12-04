@@ -23,6 +23,7 @@ const PRIMARY_LINKS = [
 const MORE_LINKS = [
   { label: 'Genres', href: '/genres', icon: 'grid' },
   { label: 'My List', href: '/favorites', icon: 'bookmark' },
+  { label: 'Release Calendar', href: '/calendar', icon: 'history' },
   { label: 'Watch Later', href: '/watchlater', icon: 'watchlater' },
   { label: 'History', href: '/history', icon: 'history' },
   { label: 'Status', href: '/status', icon: 'status' },

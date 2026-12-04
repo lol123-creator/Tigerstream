@@ -6,6 +6,7 @@ import { getSignedInUserId } from '@/lib/cloud-sync';
 import { getPinStatus } from '@/lib/pin-client';
 import { PinModal } from '@/components/PinModal';
 import { LiteModeToggle } from '@/components/LiteModeToggle';
+import { PersonalizeCard } from '@/components/settings/PersonalizeCard';
 import {
   SUBTITLE_LANGUAGES,
   avatarPreset,
@@ -79,6 +80,8 @@ export default function SettingsPage() {
     <div className="mx-auto max-w-2xl px-4 pb-16 pt-24 sm:px-6">
       <h1 className="font-display mb-1 text-4xl font-bold tracking-tight md:text-5xl">Settings</h1>
       <p className="mb-8 text-sm text-ink-3">Everything about how Tigerstream works for you, in one place.</p>
+
+      <PersonalizeCard />
 
       {savedNote && (
         <p className="mb-4 rounded-xl border border-accent/30 bg-accent/10 px-4 py-2 text-sm text-accent">{savedNote}</p>

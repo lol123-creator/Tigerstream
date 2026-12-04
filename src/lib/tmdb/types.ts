@@ -65,6 +65,12 @@ export interface TmdbReleaseDatesResult {
 }
 
 export interface TmdbMovieDetail extends TmdbMovieSummary {
+  belongs_to_collection?: {
+    id: number;
+    name: string;
+    poster_path: string | null;
+    backdrop_path: string | null;
+  } | null;
   runtime: number | null;
   tagline?: string | null;
   genres: TmdbGenre[];
@@ -96,6 +102,7 @@ export interface TmdbTvDetail extends TmdbTvSummary {
   status?: string;
   credits?: TmdbCredits;
   videos?: { results: TmdbVideo[] };
+  content_ratings?: { results: { iso_3166_1: string; rating: string }[] };
 }
 
 export interface TmdbSeasonDetail {

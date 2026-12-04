@@ -9,10 +9,15 @@ export default function manifest(): MetadataRoute.Manifest {
       'Stream movies, TV shows, and live sports. Pick up where you left off with Continue Watching.',
     start_url: '/',
     display: 'standalone',
-    // Matches the Frosted Minimal theme tokens (tailwind.config.ts:
-    // surface / accent).
-    background_color: '#121316',
-    theme_color: '#121316',
+    // Matches the midnight-navy surface colour (tailwind.config.ts).
+    background_color: '#0B1220',
+    theme_color: '#0B1220',
+    shortcuts: [
+      { name: 'Movies', url: '/movies' },
+      { name: 'TV Shows', url: '/tv' },
+      { name: 'Anime', url: '/anime' },
+      { name: 'Sports', url: '/sports' },
+    ],
     icons: [
       {
         src: '/icon',

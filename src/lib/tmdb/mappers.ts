@@ -85,6 +85,18 @@ export function mapMovieSummary(m: TmdbMovieSummary, genres: string[] = []): Mov
   };
 }
 
+function usMovieCertification(m: TmdbMovieDetail): string | undefined {
+  const us = m.release_dates?.results?.find((r) => r.iso_3166_1 === 'US');
+  const certs = (us?.release_dates ?? [])
+    .map((d) => (d as { certification?: string }).certification)
+    .filter((c): c is string => Boolean(c && c.trim()));
+  return certs[0];
+}
+
+function usTvCertification(t: TmdbTvDetail): string | undefined {
+  return t.content_ratings?.results?.find((r) => r.iso_3166_1 === 'US')?.rating || undefined;
+}
+
 export function mapMovieDetail(
   m: TmdbMovieDetail,
   cast?: TmdbCast[],
@@ -101,6 +113,10 @@ export function mapMovieDetail(
     status: (m.status as any) || undefined,
     trailer_key: trailer || undefined,
     videos: ranked.length > 0 ? ranked : undefined,
+    certification: usMovieCertification(m),
+    collection: m.belongs_to_collection
+      ? { id: m.belongs_to_collection.id, name: m.belongs_to_collection.name }
+      : undefined,
   };
 }
 
@@ -184,6 +200,7 @@ export function mapTvDetail(
     status: (t.status as any) || undefined,
     trailer_key: trailer || undefined,
     videos: ranked.length > 0 ? ranked : undefined,
+    certification: usTvCertification(t),
   };
 }
 

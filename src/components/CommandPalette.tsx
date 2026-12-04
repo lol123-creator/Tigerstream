@@ -15,6 +15,16 @@ import { storeReturnPath } from '@/components/BackButton';
  */
 
 const OPEN_EVENT = 'tigerstream:palette';
+const RECENT_KEY = 'tigerstream:recent-searches';
+
+/** "movie: dune" / "tv: severance" narrow the results to one kind. */
+function parseQuery(q: string): { term: string; only: 'movie' | 'tv' | null } {
+  const m = q.match(/^\s*(movies?|film|m|tv|shows?|series|t):\s*(.*)$/i);
+  if (!m) return { term: q.trim(), only: null };
+  const k = m[1].toLowerCase();
+  const isMovie = k === 'm' || k === 'film' || k.startsWith('movie');
+  return { term: m[2].trim(), only: isMovie ? 'movie' : 'tv' };
+}
 const LITE_KEY = 'tigerstream:lite-mode';
 
 interface SearchResult {
@@ -71,6 +81,7 @@ const PAGES: { label: string; href: string }[] = [
   { label: 'My List', href: '/favorites' },
   { label: 'Watch Later', href: '/watchlater' },
   { label: 'History', href: '/history' },
+  { label: 'Release Calendar', href: '/calendar' },
   { label: 'Settings', href: '/settings' },
   { label: 'Status', href: '/status' },
 ];
@@ -82,6 +93,9 @@ export function CommandPalette() {
   const [results, setResults] = useState<SearchResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [active, setActive] = useState(0);
+  const [recents, setRecents] = useState<string[]>([]);
+  const [trending, setTrending] = useState<SearchResult[]>([]);
+  const trendingLoaded = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
 
@@ -118,6 +132,20 @@ export function CommandPalette() {
     setQ('');
     setResults([]);
     setActive(0);
+    try {
+      const raw = localStorage.getItem(RECENT_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(parsed)) setRecents(parsed.filter((x) => typeof x === 'string').slice(0, 6));
+    } catch {
+      // storage unavailable
+    }
+    if (!trendingLoaded.current) {
+      trendingLoaded.current = true;
+      fetch('/api/trending')
+        .then((r) => (r.ok ? r.json() : []))
+        .then((d) => Array.isArray(d) && setTrending(d))
+        .catch(() => {});
+    }
     const t = setTimeout(() => inputRef.current?.focus(), 20);
     return () => clearTimeout(t);
   }, [open]);
@@ -125,7 +153,7 @@ export function CommandPalette() {
   // Debounced title search (same /api/search the old dropdown used).
   useEffect(() => {
     if (!open) return;
-    const trimmed = q.trim();
+    const { term: trimmed, only } = parseQuery(q);
     if (trimmed.length < 2) {
       setResults([]);
       setLoading(false);
@@ -139,7 +167,8 @@ export function CommandPalette() {
           signal: ctrl.signal,
         });
         const data = await res.json();
-        setResults(Array.isArray(data) ? data : []);
+        const list: SearchResult[] = Array.isArray(data) ? data : [];
+        setResults(only ? list.filter((r) => r.type === only) : list);
       } catch {
         // aborted or network error
       } finally {
@@ -160,6 +189,20 @@ export function CommandPalette() {
     [router],
   );
 
+  const saveRecent = useCallback((term: string) => {
+    const t = term.trim();
+    if (t.length < 2) return;
+    setRecents((prev) => {
+      const next = [t, ...prev.filter((x) => x.toLowerCase() !== t.toLowerCase())].slice(0, 6);
+      try {
+        localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
+
   const toggleLite = useCallback(() => {
     const on = document.documentElement.dataset.lite !== 'true';
     document.documentElement.dataset.lite = on ? 'true' : 'false';
@@ -172,7 +215,7 @@ export function CommandPalette() {
   }, []);
 
   const rows = useMemo<{ title: string; items: Row[] }[]>(() => {
-    const trimmed = q.trim();
+    const { term: trimmed } = parseQuery(q);
     const lower = trimmed.toLowerCase();
     const yearOf = (r: SearchResult) => {
       const d = r.release_date || r.first_air_date;
@@ -186,6 +229,7 @@ export function CommandPalette() {
       poster: r.poster_path ?? '',
       run: () => {
         storeReturnPath();
+        saveRecent(trimmed);
         go(r.type === 'movie' ? movieDetailHref(r.id) : tvDetailHref(r.id));
       },
     }));
@@ -217,6 +261,37 @@ export function CommandPalette() {
     const matches = (r: Row) => !lower || r.label.toLowerCase().includes(lower);
     const out: { title: string; items: Row[] }[] = [];
 
+    if (trimmed.length === 0 && !q.trim()) {
+      if (recents.length > 0) {
+        out.push({
+          title: 'Recent searches',
+          items: recents.map((term) => ({
+            key: `r-${term}`,
+            label: term,
+            hint: 'Search again',
+            run: () => {
+              setQ(term);
+              inputRef.current?.focus();
+            },
+          })),
+        });
+      }
+      if (trending.length > 0) {
+        out.push({
+          title: 'Trending now',
+          items: trending.slice(0, 6).map((r) => ({
+            key: `tr-${r.type}-${r.id}`,
+            label: r.title,
+            hint: (r.type === 'movie' ? 'Movie' : 'TV') + yearOf(r),
+            poster: r.poster_path ?? '',
+            run: () => {
+              storeReturnPath();
+              go(r.type === 'movie' ? movieDetailHref(r.id) : tvDetailHref(r.id));
+            },
+          })),
+        });
+      }
+    }
     if (titleRows.length > 0) out.push({ title: 'Titles', items: titleRows });
     if (trimmed.length >= 2) {
       out.push({
@@ -226,7 +301,10 @@ export function CommandPalette() {
             key: 'all',
             label: `Search all results for “${trimmed}”`,
             hint: 'Enter',
-            run: () => go('/search?q=' + encodeURIComponent(trimmed)),
+            run: () => {
+              saveRecent(trimmed);
+              go('/search?q=' + encodeURIComponent(trimmed));
+            },
           },
         ],
       });
@@ -234,7 +312,7 @@ export function CommandPalette() {
     const cmd = [...actions, ...pages].filter(matches);
     if (cmd.length > 0) out.push({ title: trimmed ? 'Pages and actions' : 'Jump to', items: cmd });
     return out;
-  }, [q, results, go, toggleLite]);
+  }, [q, results, go, toggleLite, saveRecent, recents, trending]);
 
   const flat = useMemo(() => rows.flatMap((g) => g.items), [rows]);
 
@@ -291,7 +369,7 @@ export function CommandPalette() {
             ref={inputRef}
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search titles or type a command…"
+            placeholder="Search titles, or type a command… (try movie: or tv:)"
             autoComplete="off"
             spellCheck={false}
             role="combobox"

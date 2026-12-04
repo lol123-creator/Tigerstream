@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { buildContinueWatching } from '@/lib/progress-client';
 import { ensureEntryMetadata, getEntry } from '@/lib/watch-progress';
@@ -177,6 +178,7 @@ export function WatchLayout({
   nextHref,
   nextLabel = 'Next episode',
 }: WatchLayoutProps) {
+  const router = useRouter();
   const [progressSynced, setProgressSynced] = useState(false);
   const [playerSource, setPlayerSource] = useState<PlayerSource>(DEFAULT_PLAYER);
   const [subtitleLang, setSubtitleLang] = useState('English');
@@ -186,6 +188,20 @@ export function WatchLayout({
   const silenceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stuckTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const firstSeenWatched = useRef<number | null>(null);
+
+  // Keyboard shortcut: N jumps to the next episode (when there is one).
+  useEffect(() => {
+    if (!nextHref) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'n' && e.key !== 'N') return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      router.push(nextHref);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [nextHref, router]);
 
   useEffect(() => {
     setPlayerSource(loadPlayerPref());
@@ -288,6 +304,7 @@ export function WatchLayout({
                 className="rounded-full border border-glass-border bg-white/[0.04] px-4 py-2 text-sm font-medium text-ink-1 transition hover:border-accent/30 hover:bg-accent/10 hover:text-white"
               >
                 {nextLabel} →
+                <kbd className="ml-2 hidden rounded border border-glass-border px-1.5 text-[10px] font-medium text-ink-3 sm:inline">N</kbd>
               </Link>
             )}
           </div>

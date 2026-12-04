@@ -3,7 +3,9 @@ import { CastSection } from '@/components/CastSection';
 import { SimilarTitles } from '@/components/SimilarTitles';
 import { StatusBadge } from '@/components/StatusBadge';
 import { FavoriteButton } from '@/components/FavoriteButton';
-import { getMovieById, getSimilarMovies } from '@/lib/tmdb/service';
+import Link from 'next/link';
+import { MediaRow } from '@/components/MediaRow';
+import { getCollection, getMovieById, getSimilarMovies } from '@/lib/tmdb/service';
 import { watchMovieHref } from '@/lib/routes';
 import { isComingSoon } from '@/lib/release-checker';
 import type { Metadata } from 'next';
@@ -53,6 +55,7 @@ export default async function MovieDetailPage({
   if (!movie) notFound();
 
   const similar = await getSimilarMovies(movie.id);
+  const collection = movie.collection ? await getCollection(movie.collection.id) : null;
 
   const comingSoon = isComingSoon(movie);
 
@@ -122,6 +125,23 @@ export default async function MovieDetailPage({
         {/* CastSection already handles undefined / empty cast gracefully */}
         <CastSection cast={movie.cast} />
       </div>
+
+      {collection && collection.movies.length > 1 && (
+        <div className="mt-10">
+          <MediaRow
+            title={collection.name}
+            items={collection.movies}
+            titleAddon={
+              <Link
+                href={`/collection/${collection.id}`}
+                className="text-sm font-medium text-accent transition hover:underline"
+              >
+                See the whole collection →
+              </Link>
+            }
+          />
+        </div>
+      )}
 
       <SimilarTitles items={similar} />
     </>

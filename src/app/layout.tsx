@@ -8,6 +8,8 @@ import { ProfileGate } from '@/components/ProfileGate';
 import { ToastProvider } from '@/components/ToastProvider';
 import { Logo } from '@/components/Logo';
 import { CommandPalette } from '@/components/CommandPalette';
+import { PwaRegister } from '@/components/PwaRegister';
+import { TvMode } from '@/components/TvMode';
 import dynamic from 'next/dynamic';
 import { SITE_NAME } from '@/lib/brand';
 import { getSiteUrl } from '@/lib/site';
@@ -79,7 +81,7 @@ export default function RootLayout({
             flash of the full heavy UI before it switches off. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{document.documentElement.dataset.lite=localStorage.getItem('tigerstream:lite-mode')==='1'?'true':'false';}catch(e){}`,
+            __html: `try{document.documentElement.dataset.lite=localStorage.getItem('tigerstream:lite-mode')==='1'?'true':'false';}catch(e){}try{var a=JSON.parse(localStorage.getItem('tigerstream:accent-rgb')||'null');if(a){document.documentElement.style.setProperty('--accent-rgb',a[0]);document.documentElement.style.setProperty('--accent-hover-rgb',a[1]);}document.documentElement.dataset.tv=localStorage.getItem('tigerstream:tv-mode')==='1'?'true':'false';}catch(e){}`,
           }}
         />
       </head>
@@ -98,6 +100,8 @@ export default function RootLayout({
           <ProfileGate />
           <Navbar />
           <CommandPalette />
+          <PwaRegister />
+          <TvMode />
           <main>{children}</main>
           <ScrollToTop />
           <footer className="mt-16 glass border-x-0 border-b-0 py-12 text-sm text-ink-3">

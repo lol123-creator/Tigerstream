@@ -17,7 +17,11 @@ export interface Cast {
 }
 
 export interface Movie {
+  /** The franchise this movie belongs to, when TMDB has one. */
+  collection?: { id: number; name: string };
   trailer_key?: string;
+  /** US age rating such as PG-13 or TV-MA. */
+  certification?: string;
   /** Ranked list of YouTube videos (best trailer first). */
   videos?: TrailerVideo[];
   id: number;
@@ -63,6 +67,8 @@ export interface Season {
 
 export interface TvShow {
   trailer_key?: string;
+  /** US age rating such as PG-13 or TV-MA. */
+  certification?: string;
   /** Ranked list of YouTube videos (best trailer first). */
   videos?: TrailerVideo[];
   id: number;
