@@ -245,6 +245,15 @@ export function CommandPalette() {
         },
       },
       {
+        key: 'a-spin',
+        label: 'Spin the wheel',
+        hint: 'Let a trending pick choose',
+        run: () => {
+          setOpen(false);
+          window.dispatchEvent(new Event('tigerstream:spin'));
+        },
+      },
+      {
         key: 'a-lite',
         label: 'Toggle Lite Mode',
         hint: 'Blur and motion off for slow devices',

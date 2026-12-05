@@ -4,7 +4,8 @@ import { SimilarTitles } from '@/components/SimilarTitles';
 import { EpisodeList } from '@/components/EpisodeList';
 import { StatusBadge } from '@/components/StatusBadge';
 import { FavoriteButton } from '@/components/FavoriteButton';
-import { getTvShowById, getSimilarTv } from '@/lib/tmdb/service';
+import { ReviewsSection } from '@/components/reviews/ReviewsSection';
+import { getTvShowById, getSimilarTv, getReviews } from '@/lib/tmdb/service';
 import { watchTvHref } from '@/lib/routes';
 import { isComingSoon } from '@/lib/release-checker';
 import type { Metadata } from 'next';
@@ -26,16 +27,12 @@ export async function generateMetadata({
     openGraph: {
       title: show.title,
       description: show.overview || `${show.title} on TigerStream`,
-      images: [
-        { url: `https://image.tmdb.org/t/p/w780${show.backdrop_path || show.poster_path}`, width: 780, height: 439 },
-      ],
       type: 'video.tv_show',
     },
     twitter: {
       card: 'summary_large_image',
       title: show.title,
       description: show.overview || `${show.title} on TigerStream`,
-      images: [`https://image.tmdb.org/t/p/w780${show.backdrop_path || show.poster_path}`],
     },
   };
 }
@@ -49,7 +46,7 @@ export default async function TvDetailPage({
   const show = await getTvShowById(Number(id));
   if (!show) notFound();
 
-  const similar = await getSimilarTv(show.id);
+  const [similar, reviews] = await Promise.all([getSimilarTv(show.id), getReviews('tv', show.id)]);
 
   const firstSeason = show.seasons[0];
   const firstEp = firstSeason?.episodes[0];
@@ -101,6 +98,8 @@ export default async function TvDetailPage({
 
         <CastSection cast={show.cast} />
       </div>
+
+      <ReviewsSection reviews={reviews} />
 
       <SimilarTitles items={similar} />
     </>

@@ -10,6 +10,8 @@ import { Logo } from '@/components/Logo';
 import { CommandPalette } from '@/components/CommandPalette';
 import { PwaRegister } from '@/components/PwaRegister';
 import { TvMode } from '@/components/TvMode';
+import { ShortcutsHelp } from '@/components/ShortcutsHelp';
+import { SpinWheel } from '@/components/SpinWheel';
 import dynamic from 'next/dynamic';
 import { SITE_NAME } from '@/lib/brand';
 import { getSiteUrl } from '@/lib/site';
@@ -22,27 +24,27 @@ const ScrollToTop = dynamic(
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
   title: {
-    default: `${SITE_NAME} — Movies & TV`,
+    default: `${SITE_NAME} — Movies, TV, Anime & Live Sports`,
     template: `%s · ${SITE_NAME}`,
   },
   description:
-    'Stream movies, TV shows, and live sports. Pick up where you left off with Continue Watching.',
+    'Movies, TV shows, anime and live sports in one place. Jump in, and pick up right where you left off on any device.',
   // Google Search Console site-ownership verification (unchanged).
   verification: {
     google: 'google-site-verification: googlece7f594820bdf5e8.html',
   },
   openGraph: {
-    title: `${SITE_NAME} — Movies & TV`,
+    title: `${SITE_NAME} — Movies, TV, Anime & Live Sports`,
     description:
-      'Stream movies, TV shows, and live sports. Pick up where you left off with Continue Watching.',
+      'Movies, TV shows, anime and live sports in one place. Jump in, and pick up right where you left off on any device.',
     siteName: SITE_NAME,
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: `${SITE_NAME} — Movies & TV`,
+    title: `${SITE_NAME} — Movies, TV, Anime & Live Sports`,
     description:
-      'Stream movies, TV shows, and live sports. Pick up where you left off with Continue Watching.',
+      'Movies, TV shows, anime and live sports in one place. Jump in, and pick up right where you left off on any device.',
   },
 };
 
@@ -102,6 +104,8 @@ export default function RootLayout({
           <CommandPalette />
           <PwaRegister />
           <TvMode />
+          <ShortcutsHelp />
+          <SpinWheel />
           <main>{children}</main>
           <ScrollToTop />
           <footer className="mt-16 glass border-x-0 border-b-0 py-12 text-sm text-ink-3">

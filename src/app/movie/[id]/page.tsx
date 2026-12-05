@@ -5,7 +5,8 @@ import { StatusBadge } from '@/components/StatusBadge';
 import { FavoriteButton } from '@/components/FavoriteButton';
 import Link from 'next/link';
 import { MediaRow } from '@/components/MediaRow';
-import { getCollection, getMovieById, getSimilarMovies } from '@/lib/tmdb/service';
+import { ReviewsSection } from '@/components/reviews/ReviewsSection';
+import { getCollection, getMovieById, getReviews, getSimilarMovies } from '@/lib/tmdb/service';
 import { watchMovieHref } from '@/lib/routes';
 import { isComingSoon } from '@/lib/release-checker';
 import type { Metadata } from 'next';
@@ -27,16 +28,12 @@ export async function generateMetadata({
     openGraph: {
       title: movie.title,
       description: movie.overview || `${movie.title} on TigerStream`,
-      images: [
-        { url: `https://image.tmdb.org/t/p/w780${movie.backdrop_path || movie.poster_path}`, width: 780, height: 439 },
-      ],
       type: 'video.movie',
     },
     twitter: {
       card: 'summary_large_image',
       title: movie.title,
       description: movie.overview || `${movie.title} on TigerStream`,
-      images: [`https://image.tmdb.org/t/p/w780${movie.backdrop_path || movie.poster_path}`],
     },
   };
 }
@@ -54,7 +51,7 @@ export default async function MovieDetailPage({
 
   if (!movie) notFound();
 
-  const similar = await getSimilarMovies(movie.id);
+  const [similar, reviews] = await Promise.all([getSimilarMovies(movie.id), getReviews('movie', movie.id)]);
   const collection = movie.collection ? await getCollection(movie.collection.id) : null;
 
   const comingSoon = isComingSoon(movie);
@@ -142,6 +139,8 @@ export default async function MovieDetailPage({
           />
         </div>
       )}
+
+      <ReviewsSection reviews={reviews} />
 
       <SimilarTitles items={similar} />
     </>

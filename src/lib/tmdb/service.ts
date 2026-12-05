@@ -985,3 +985,39 @@ export async function getCollection(id: number): Promise<MovieCollection | null>
     return null;
   }
 }
+
+export interface TitleReview {
+  id: string;
+  author: string;
+  rating: number | null;
+  content: string;
+  created_at: string;
+}
+
+/** Community reviews that TMDB already has for a title (no accounts needed). */
+export async function getReviews(type: 'movie' | 'tv', id: number, limit = 4): Promise<TitleReview[]> {
+  if (!isTmdbEnabled()) return [];
+  try {
+    const data = await tmdbFetch<{
+      results: {
+        id: string;
+        author: string;
+        content: string;
+        created_at: string;
+        author_details?: { rating?: number | null };
+      }[];
+    }>(`/${type}/${id}/reviews`);
+    return (data.results ?? [])
+      .filter((r) => r.content && r.content.trim().length > 40)
+      .slice(0, limit)
+      .map((r) => ({
+        id: r.id,
+        author: r.author || 'Anonymous',
+        rating: r.author_details?.rating ?? null,
+        content: r.content.replace(/\r\n/g, '\n').trim(),
+        created_at: r.created_at,
+      }));
+  } catch {
+    return [];
+  }
+}
