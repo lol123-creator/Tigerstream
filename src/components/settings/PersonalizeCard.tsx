@@ -6,6 +6,7 @@ import { TV_EVENT, TV_KEY } from '@/components/TvMode';
 
 const ACCENT_KEY = 'tigerstream:accent-rgb';
 const SOUND_KEY = 'tigerstream:splash-sound';
+const UI_SOUNDS_KEY = 'tigerstream:ui-sounds';
 const INTRO_SESSION_KEY = 'tigerstream:intro-shown';
 
 const ACCENTS = [
@@ -43,6 +44,7 @@ export function PersonalizeCard() {
   const [accent, setAccent] = useState('Sky');
   const [tv, setTv] = useState(false);
   const [sound, setSound] = useState(true);
+  const [uiSounds, setUiSounds] = useState(false);
   const [canInstall, setCanInstall] = useState(false);
   const [note, setNote] = useState('');
 
@@ -52,6 +54,7 @@ export function PersonalizeCard() {
       if (saved?.[2]) setAccent(saved[2]);
       setTv(localStorage.getItem(TV_KEY) === '1');
       setSound(localStorage.getItem(SOUND_KEY) !== '0');
+      setUiSounds(localStorage.getItem(UI_SOUNDS_KEY) === '1');
     } catch {
       // defaults
     }
@@ -93,6 +96,15 @@ export function PersonalizeCard() {
     setSound(v);
     try {
       localStorage.setItem(SOUND_KEY, v ? '1' : '0');
+    } catch {
+      // ignore
+    }
+  };
+
+  const setUiSoundsPref = (v: boolean) => {
+    setUiSounds(v);
+    try {
+      localStorage.setItem(UI_SOUNDS_KEY, v ? '1' : '0');
     } catch {
       // ignore
     }
@@ -166,6 +178,14 @@ export function PersonalizeCard() {
             </button>
             <Toggle on={sound} onChange={setSoundPref} label="Intro sound" />
           </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <p className="text-sm font-medium text-ink-1">Interface sounds</p>
+            <p className="text-xs text-ink-3">A very quiet tick when you tap buttons and links.</p>
+          </div>
+          <Toggle on={uiSounds} onChange={setUiSoundsPref} label="Interface sounds" />
         </div>
 
         <div className="flex items-center justify-between gap-4">

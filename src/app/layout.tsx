@@ -12,6 +12,8 @@ import { PwaRegister } from '@/components/PwaRegister';
 import { TvMode } from '@/components/TvMode';
 import { ShortcutsHelp } from '@/components/ShortcutsHelp';
 import { SpinWheel } from '@/components/SpinWheel';
+import { Fx } from '@/components/fx/Fx';
+import { WhatsNew } from '@/components/WhatsNew';
 import dynamic from 'next/dynamic';
 import { SITE_NAME } from '@/lib/brand';
 import { getSiteUrl } from '@/lib/site';
@@ -106,6 +108,8 @@ export default function RootLayout({
           <TvMode />
           <ShortcutsHelp />
           <SpinWheel />
+          <Fx />
+          <WhatsNew />
           <main>{children}</main>
           <ScrollToTop />
           <footer className="mt-16 glass border-x-0 border-b-0 py-12 text-sm text-ink-3">

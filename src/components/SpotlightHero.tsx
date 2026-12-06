@@ -1,11 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { storeReturnPath } from '@/components/BackButton';
 import { movieDetailHref, tvDetailHref, watchMovieHref, watchTvHref } from '@/lib/routes';
 import { tmdbImage } from '@/lib/tmdb-images';
+import { useScrollVar } from '@/lib/useScrollVar';
 import type { MediaItem } from '@/types/media';
 
 type Variant = 'cinema' | 'series';
@@ -35,6 +36,11 @@ const LOOK: Record<
 };
 
 function ScoreRing({ score }: { score: number }) {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setOn(true), 60);
+    return () => clearTimeout(t);
+  }, []);
   const pct = Math.max(0, Math.min(10, score)) * 10;
   const r = 18;
   const c = 2 * Math.PI * r;
@@ -51,7 +57,8 @@ function ScoreRing({ score }: { score: number }) {
           strokeWidth="3.5"
           strokeLinecap="round"
           strokeDasharray={c}
-          strokeDashoffset={c * (1 - pct / 100)}
+          strokeDashoffset={on ? c * (1 - pct / 100) : c}
+          style={{ transition: 'stroke-dashoffset 1.3s cubic-bezier(.2,.8,.2,1)' }}
         />
       </svg>
       <span className="absolute font-display text-sm font-bold text-white">{score.toFixed(1)}</span>
@@ -63,6 +70,8 @@ function ScoreRing({ score }: { score: number }) {
  *  anime hero, with its own grading, giant word and edge decoration. */
 export function SpotlightHero({ slides, variant }: { slides: MediaItem[]; variant: Variant }) {
   const look = LOOK[variant];
+  const rootRef = useRef<HTMLElement>(null);
+  useScrollVar(rootRef);
   const [current, setCurrent] = useState(0);
   const [hovered, setHovered] = useState(false);
   const n = slides.length;
@@ -98,6 +107,7 @@ export function SpotlightHero({ slides, variant }: { slides: MediaItem[]; varian
 
   return (
     <section
+      ref={rootRef}
       className="group/hero relative isolate min-h-[80vh] w-full overflow-hidden md:min-h-[88vh]"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
@@ -105,7 +115,7 @@ export function SpotlightHero({ slides, variant }: { slides: MediaItem[]; varian
       {slides.map((s, i) => (
         <div
           key={s.id}
-          className="absolute inset-0 -z-10 transition-opacity duration-1000 ease-in-out"
+          className="hero-parallax absolute inset-0 -z-10 transition-opacity duration-1000 ease-in-out"
           style={{
             opacity: i === current ? 1 : 0,
             maskImage: 'linear-gradient(to bottom, black 0%, black 80%, transparent 100%)',
@@ -142,7 +152,7 @@ export function SpotlightHero({ slides, variant }: { slides: MediaItem[]; varian
         {look.word}
       </span>
 
-      <div className="relative mx-auto flex min-h-[80vh] max-w-7xl items-end justify-between gap-10 px-4 pb-24 pt-32 sm:px-6 md:min-h-[88vh] md:pb-28">
+      <div className="hero-fade relative mx-auto flex min-h-[80vh] max-w-7xl items-end justify-between gap-10 px-4 pb-24 pt-32 sm:px-6 md:min-h-[88vh] md:pb-28">
         <div key={item.id} className="max-w-2xl [text-shadow:0_2px_18px_rgba(0,0,0,0.6)]">
           <p
             className="mb-5 inline-flex items-center gap-2 rounded-full border border-accent/40 bg-accent/15 px-3.5 py-1.5 text-sm font-semibold text-accent"
@@ -184,7 +194,7 @@ export function SpotlightHero({ slides, variant }: { slides: MediaItem[]; varian
           <div className="mt-8 flex flex-wrap gap-3" style={{ animation: 'heroRise 0.5s ease-out 0.3s both' }}>
             <Link
               href={watchHref}
-              className={`inline-flex items-center gap-2 rounded-xl bg-gradient-to-r ${look.cta} ${look.textOnCta} px-8 py-4 text-sm font-bold shadow-glow-lg transition hover:brightness-110 active:scale-95`}
+              className={`sheen inline-flex items-center gap-2 rounded-xl bg-gradient-to-r ${look.cta} ${look.textOnCta} px-8 py-4 text-sm font-bold shadow-glow-lg transition hover:brightness-110 active:scale-95`}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M8 5v14l11-7z" />

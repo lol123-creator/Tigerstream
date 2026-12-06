@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { burst } from '@/lib/fx';
 import { isInWatchLater, toggleWatchLater, type FavoriteEntry } from '@/lib/favorites-client';
 import { useToast } from '@/components/ToastProvider';
 
@@ -26,6 +27,7 @@ export function WatchLaterButton({
     e.preventDefault();
     e.stopPropagation();
     const nowActive = toggleWatchLater(entry);
+    if (nowActive) burst(e.currentTarget as HTMLElement);
     setActive(nowActive);
     showToast(
       nowActive ? `Added "${entry.title}" to Watch Later` : `Removed "${entry.title}" from Watch Later`,

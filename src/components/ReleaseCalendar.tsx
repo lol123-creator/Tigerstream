@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useToast } from '@/components/ToastProvider';
+import { addNotification } from '@/lib/notifications';
 import { movieDetailHref, tvDetailHref } from '@/lib/routes';
 import { tmdbImage } from '@/lib/tmdb-images';
 
@@ -63,7 +64,16 @@ export function ReleaseCalendar({ items }: { items: CalendarItem[] }) {
     }
     const due = items.filter((i) => saved.includes(`${i.type}-${i.id}`) && daysUntil(i.date, t) <= 0);
     if (due.length > 0) {
-      for (const d of due) showToast(`${d.title} is out ${daysUntil(d.date, t) === 0 ? 'today' : 'now'}`, 'info');
+      for (const d of due) {
+        const when = daysUntil(d.date, t) === 0 ? 'today' : 'now';
+        showToast(`${d.title} is out ${when}`, 'info');
+        addNotification({
+          id: `release-${d.type}-${d.id}`,
+          title: `${d.title} is out ${when}`,
+          body: d.type === 'movie' ? 'Movie' : 'TV',
+          href: d.type === 'movie' ? movieDetailHref(d.id) : tvDetailHref(d.id),
+        });
+      }
       if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
         try {
           new Notification('New release', { body: due.map((d) => d.title).join(', ') });

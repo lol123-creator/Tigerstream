@@ -1021,3 +1021,21 @@ export async function getReviews(type: 'movie' | 'tv', id: number, limit = 4): P
     return [];
   }
 }
+
+/** Highly rated movies that most people haven't seen: strong score, modest vote count. */
+export async function getHiddenGems(): Promise<Movie[]> {
+  if (!isTmdbEnabled()) return [];
+  try {
+    const data = await tmdbFetch<TmdbPaginated<TmdbMovieSummary>>('/discover/movie', {
+      sort_by: 'vote_average.desc',
+      'vote_average.gte': 7.4,
+      'vote_count.gte': 300,
+      'vote_count.lte': 2500,
+      include_adult: 'false',
+      page: 1,
+    });
+    return await filterKidSafe(data.results.map((m) => mapMovieSummary(m)));
+  } catch {
+    return [];
+  }
+}

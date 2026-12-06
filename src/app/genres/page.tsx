@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { GenreAtlas, type AtlasGenre } from '@/components/genres/GenreAtlas';
 import { RandomGenreButton } from '@/components/genres/RandomGenreButton';
 import { MediaRow } from '@/components/MediaRow';
+import { PosterWall } from '@/components/genres/PosterWall';
 import { getGenreIcon } from '@/lib/genreIcons';
 import { genreLook, getMood, MOODS } from '@/lib/genreStyle';
 import { MOVIE_CURATED_GENRES, TV_CURATED_GENRES } from '@/lib/tmdb/genres';
@@ -72,6 +73,8 @@ export default async function GenresPage({
         data-lite-hide="true"
         className="genres-aurora pointer-events-none absolute inset-x-0 top-0 -z-10 h-[120vh]"
       />
+
+      <PosterWall posters={atlas.flatMap((g) => g.posters)} />
 
       <div className="mx-auto max-w-7xl px-4 pt-28 sm:px-6">
         {/* Hero */}

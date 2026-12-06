@@ -11,6 +11,12 @@ import { WatchLaterButton } from '@/components/WatchLaterButton';
 import { movieDetailHref, tvDetailHref } from '@/lib/routes';
 import { isRecentRelease } from '@/lib/date-utils';
 import { recordView } from '@/lib/recently-viewed';
+import { fxAllowed, hasHover, posterTint } from '@/lib/fx';
+
+// Tiny navy blur shown while a poster loads, so cards fade in instead of popping.
+const POSTER_BLUR =
+  'data:image/svg+xml;base64,' +
+  'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4IDEyIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMWEyNjNhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMGIxMjIwIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjgiIGhlaWdodD0iMTIiIGZpbGw9InVybCgjZykiLz48L3N2Zz4=';
 
 interface MediaCardProps {
   item: MediaItem;
@@ -82,6 +88,33 @@ export const MediaCard = React.memo(function MediaCard({ item, priority, variant
 
   useEffect(() => clearHoverTimer, []);
 
+  const posterRef = useRef<HTMLDivElement>(null);
+
+  const onPosterMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const el = posterRef.current;
+    if (!el || e.pointerType !== 'mouse' || !fxAllowed()) return;
+    const r = el.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width;
+    const py = (e.clientY - r.top) / r.height;
+    el.style.transform = `perspective(700px) rotateX(${((0.5 - py) * 9).toFixed(2)}deg) rotateY(${((px - 0.5) * 11).toFixed(2)}deg) translateY(-4px) scale(1.02)`;
+    el.style.setProperty('--sx', `${(px * 100).toFixed(1)}%`);
+    el.style.setProperty('--sy', `${(py * 100).toFixed(1)}%`);
+  };
+
+  const onPosterLeave = () => {
+    const el = posterRef.current;
+    if (el) el.style.transform = '';
+  };
+
+  const onPosterEnter = (e: React.PointerEvent<HTMLDivElement>) => {
+    const el = posterRef.current;
+    if (!el || e.pointerType !== 'mouse' || !hasHover() || !fxAllowed() || !item.poster_path) return;
+    if (el.style.getPropertyValue('--tint')) return;
+    void posterTint(tmdbImage(item.poster_path, 'w185')).then((c) => {
+      if (c && posterRef.current) posterRef.current.style.setProperty('--tint', c);
+    });
+  };
+
   return (
     <Link
       href={href}
@@ -108,13 +141,21 @@ export const MediaCard = React.memo(function MediaCard({ item, priority, variant
           : undefined
       }
     >
-      <div className="relative aspect-[2/3] overflow-hidden rounded-xl bg-surface-card ring-1 ring-glass-border transition-[transform,box-shadow] duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-glow-lg group-hover:ring-accent/60">
+      <div
+        ref={posterRef}
+        onPointerEnter={onPosterEnter}
+        onPointerMove={onPosterMove}
+        onPointerLeave={onPosterLeave}
+        className="relative aspect-[2/3] overflow-hidden rounded-xl bg-surface-card ring-1 ring-glass-border transition-[transform,box-shadow] duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-[0_18px_50px_rgb(var(--tint,var(--accent-rgb))/0.5)] group-hover:ring-accent/60"
+      >
         <Image
           src={imgSrc}
           alt={item.title}
           fill
           sizes="(max-width: 640px) 35vw, (max-width: 1024px) 18vw, 200px"
           priority={priority}
+          placeholder="blur"
+          blurDataURL={POSTER_BLUR}
           onError={() => {
             if (!failed) {
               setFailed(true);
@@ -125,6 +166,8 @@ export const MediaCard = React.memo(function MediaCard({ item, priority, variant
             showTrailer ? 'opacity-0' : ''
           } ${isUpcoming ? 'grayscale-[0.3] brightness-75' : ''}`}
         />
+
+        <span className="tilt-shine pointer-events-none absolute inset-0 z-[5] opacity-0 transition-opacity duration-300 group-hover:opacity-100" aria-hidden="true" />
 
         {showTrailer && trailerKey && (
           <iframe

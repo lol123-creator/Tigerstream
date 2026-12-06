@@ -81,6 +81,7 @@ const PAGES: { label: string; href: string }[] = [
   { label: 'My List', href: '/favorites' },
   { label: 'Watch Later', href: '/watchlater' },
   { label: 'History', href: '/history' },
+  { label: 'Trailer Reel', href: '/reel' },
   { label: 'Release Calendar', href: '/calendar' },
   { label: 'Settings', href: '/settings' },
   { label: 'Status', href: '/status' },
@@ -251,6 +252,15 @@ export function CommandPalette() {
         run: () => {
           setOpen(false);
           window.dispatchEvent(new Event('tigerstream:spin'));
+        },
+      },
+      {
+        key: 'a-new',
+        label: 'What’s new',
+        hint: 'See the latest updates',
+        run: () => {
+          setOpen(false);
+          window.dispatchEvent(new Event('tigerstream:whats-new'));
         },
       },
       {

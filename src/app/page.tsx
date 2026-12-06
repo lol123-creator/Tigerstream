@@ -10,6 +10,7 @@ import { TopTenRow } from '@/components/TopTenRow';
 import { SportsRow } from '@/components/sports/SportsRow';
 import { SectionTiles } from '@/components/SectionTiles';
 import { MoodStrip } from '@/components/MoodStrip';
+import { seasonalShelf } from '@/lib/seasonal';
 import { HomeMoreRows } from '@/components/HomeMoreRows';
 import { HomeMoreRowsSkeleton } from '@/components/HomeMoreRowsSkeleton';
 import { getHomeSportsRow } from '@/lib/ppv/service';
@@ -18,6 +19,8 @@ import {
   getComingSoon,
   getNewMovies,
   getNewTvSeries,
+  getDiscoverMovies,
+  getHiddenGems,
   getTrendingThisWeek,
   getTrendingToday,
 } from '@/lib/tmdb/service';
@@ -39,7 +42,8 @@ function row<T>(items: T[]): T[] {
 }
 
 export default async function HomePage() {
-  const [trendingToday, trendingWeek, newMovies, newTv, comingSoon, sportsRow] =
+  const shelf = seasonalShelf();
+  const [trendingToday, trendingWeek, newMovies, newTv, comingSoon, sportsRow, hiddenGems, seasonal] =
     await Promise.all([
       getTrendingToday(),
       getTrendingThisWeek(),
@@ -47,6 +51,8 @@ export default async function HomePage() {
       getNewTvSeries(3),
       getComingSoon(2),
       getHomeSportsRow(16),
+      getHiddenGems(),
+      shelf ? getDiscoverMovies(shelf.genres, 1).catch(() => []) : Promise.resolve([]),
     ]);
 
   const heroSlides: HeroSlide[] = trendingToday.slice(0, 6).map((t) => ({
@@ -73,6 +79,8 @@ export default async function HomePage() {
         <TopTenRow title="Top 10 This Week" items={trendingWeek} />
         <MediaRow title="New Movies" items={row(newMovies)} />
         <MediaRow title="New TV Series" items={row(newTv)} />
+        {shelf && seasonal.length > 0 && <MediaRow title={shelf.title} items={row(seasonal)} />}
+        {hiddenGems.length > 0 && <MediaRow title="Hidden gems" items={row(hiddenGems)} />}
         {comingSoon.length > 0 && (
           <MediaRow title="Coming Soon" items={row(comingSoon)} />
         )}

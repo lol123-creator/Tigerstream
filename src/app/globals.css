@@ -460,3 +460,130 @@ html[data-tv='true'] button:focus-visible {
   transition: transform 0.15s ease-out;
   z-index: 5;
 }
+
+/* ── Visual effects ────────────────────────────────────────────── */
+
+/* Glass lights up under the cursor (see components/fx/Fx.tsx). */
+.glass,
+.glass-strong {
+  background-image: radial-gradient(
+    260px circle at var(--mx, -999px) var(--my, -999px),
+    rgba(255, 255, 255, 0.13),
+    transparent 65%
+  );
+}
+
+/* Light sweep across a button on hover. */
+.sheen {
+  position: relative;
+  overflow: hidden;
+}
+.sheen::after {
+  content: '';
+  position: absolute;
+  inset: -20% auto -20% -60%;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: skewX(-20deg);
+  transition: none;
+  pointer-events: none;
+}
+.sheen:hover::after {
+  left: 130%;
+  transition: left 0.7s ease-out;
+}
+
+/* Poster 3D tilt shine. */
+.tilt-shine {
+  background: radial-gradient(
+    circle at var(--sx, 50%) var(--sy, 0%),
+    rgba(255, 255, 255, 0.3),
+    transparent 55%
+  );
+}
+
+/* Hero parallax (--scroll is set by useScrollVar). */
+.hero-parallax {
+  transform: translate3d(0, calc(var(--scroll, 0) * 0.22px), 0);
+  will-change: transform;
+}
+.hero-fade {
+  opacity: calc(1 - var(--scroll, 0) / 720);
+  transform: translate3d(0, calc(var(--scroll, 0) * 0.1px), 0);
+}
+
+/* Page-section wipe. */
+@keyframes fxSlash {
+  from { transform: skewX(-18deg) translateX(0); opacity: 0.95; }
+  to { transform: skewX(-18deg) translateX(190vw); opacity: 0; }
+}
+
+/* Split-flap digits. */
+@keyframes fxFlip {
+  from { transform: rotateX(-90deg); opacity: 0.4; }
+  to { transform: rotateX(0deg); opacity: 1; }
+}
+.flip-digit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.15em;
+  padding: 0.12em 0.06em;
+  border-radius: 0.3em;
+  background: rgba(0, 0, 0, 0.45);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  position: relative;
+  font-variant-numeric: tabular-nums;
+  animation: fxFlip 0.3s ease-out both;
+  transform-origin: 50% 50%;
+}
+.flip-digit::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+/* Slowly drifting section glows. */
+@keyframes auroraShift {
+  from { background-position: 0% 0%; }
+  to { background-position: 100% 60%; }
+}
+.anime-aurora,
+.cinema-aurora,
+.series-aurora,
+.arena-aurora,
+.genres-aurora {
+  background-size: 150% 150%;
+  animation: auroraShift 38s ease-in-out infinite alternate;
+}
+
+/* Poster wall (genres page). */
+@keyframes wallUp { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+@keyframes wallDown { from { transform: translateY(-50%); } to { transform: translateY(0); } }
+
+/* Trailer reel */
+.reel-scroll {
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+}
+.reel-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+html[data-lite='true'] .sheen::after,
+html[data-lite='true'] .tilt-shine {
+  display: none !important;
+}
+
+@keyframes tsShake {
+  0%,100% { transform: translate(0,0); }
+  15% { transform: translate(-9px, 5px); }
+  30% { transform: translate(8px, -6px); }
+  45% { transform: translate(-6px, -4px); }
+  60% { transform: translate(5px, 4px); }
+  80% { transform: translate(-2px, 2px); }
+}

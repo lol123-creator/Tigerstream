@@ -10,6 +10,7 @@ import { watchMovieHref, watchTvHref } from "@/lib/routes";
 import { TrailerModal } from "@/components/TrailerModal";
 import { BackButton } from "@/components/BackButton";
 import { useYouTubeBridge } from "@/lib/useYouTubeBridge";
+import { fxAllowed, posterTint } from "@/lib/fx";
 
 interface DetailHeroProps {
   item: MediaItem;
@@ -48,6 +49,16 @@ export function DetailHero({
   // play (not Lite Mode, Data Saver or reduced motion) and only once
   // YouTube confirms playback started, so a blocked embed never shows a
   // black box.
+  const [tint, setTint] = useState<string | null>(null);
+  useEffect(() => {
+    if (!item.poster_path || !fxAllowed()) return;
+    let alive = true;
+    void posterTint(tmdbImage(item.poster_path, "w185")).then((c) => alive && setTint(c));
+    return () => {
+      alive = false;
+    };
+  }, [item.poster_path]);
+
   const [ambientOn, setAmbientOn] = useState(false);
   const [ambientPlaying, setAmbientPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
@@ -110,6 +121,15 @@ export function DetailHero({
         sizes="100vw"
         onError={() => setBackdropSrc(PLACEHOLDER)}
       />
+
+      {tint && (
+        <div
+          aria-hidden="true"
+          data-lite-hide="true"
+          className="pointer-events-none absolute inset-0 transition-opacity duration-1000"
+          style={{ background: `radial-gradient(75% 95% at 12% 100%, rgb(${tint} / 0.42), transparent 70%), radial-gradient(50% 60% at 95% 0%, rgb(${tint} / 0.2), transparent 70%)` }}
+        />
+      )}
 
       {ambientOn && trailerKey && !showTrailer && (
         <div

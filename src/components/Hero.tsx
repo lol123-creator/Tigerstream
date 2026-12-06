@@ -11,6 +11,9 @@ import {
 } from '@/lib/routes';
 import { tmdbImage } from '@/lib/tmdb-images';
 import { storeReturnPath } from '@/components/BackButton';
+import { fxAllowed } from '@/lib/fx';
+import { useScrollVar } from '@/lib/useScrollVar';
+import { useYouTubeBridge } from '@/lib/useYouTubeBridge';
 import type { MediaItem } from '@/types/media';
 
 export interface HeroSlide {
@@ -24,8 +27,25 @@ interface HeroProps {
 
 const AUTO_MS = 6000;
 
+// Remembers trailer lookups so flipping back to a slide is instant.
+const trailerCache = new Map<string, string | null>();
+
 export function Hero({ slides }: HeroProps) {
+  const rootRef = useRef<HTMLElement>(null);
+  useScrollVar(rootRef);
   const [current, setCurrent] = useState(0);
+  const [trailerKey, setTrailerKey] = useState<string | null>(null);
+  const [trailerPlaying, setTrailerPlaying] = useState(false);
+  const [muted, setMuted] = useState(true);
+  const yt = useYouTubeBridge({
+    onState: (st) => {
+      if (st === 1) setTrailerPlaying(true);
+    },
+    onError: () => {
+      setTrailerKey(null);
+      setTrailerPlaying(false);
+    },
+  });
   const [hovered, setHovered] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout>>(null);
 
@@ -43,10 +63,10 @@ export function Hero({ slides }: HeroProps) {
 
   /* Auto-rotate */
   useEffect(() => {
-    if (hovered || slides.length <= 1) return;
+    if (hovered || trailerPlaying || slides.length <= 1) return;
     timerRef.current = setTimeout(next, AUTO_MS);
     return () => { if (timerRef.current) clearTimeout(timerRef.current); };
-  }, [current, hovered, next, slides.length]);
+  }, [current, hovered, trailerPlaying, next, slides.length]);
 
   /* Keyboard arrows */
   useEffect(() => {
@@ -75,6 +95,38 @@ export function Hero({ slides }: HeroProps) {
     return () => clearTimeout(t);
   }, [current, slides]);
 
+  // After a slide has settled for a few seconds, quietly start its trailer
+  // behind the text (never in Lite Mode / Data Saver / reduced motion).
+  useEffect(() => {
+    setTrailerKey(null);
+    setTrailerPlaying(false);
+    setMuted(true);
+    const slide = slides[current];
+    if (!slide || !fxAllowed()) return;
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (conn?.saveData) return;
+    const id = `${slide.item.type}-${slide.item.id}`;
+    let alive = true;
+    const t = setTimeout(async () => {
+      let key = trailerCache.get(id);
+      if (key === undefined) {
+        try {
+          const res = await fetch(`/api/trailer?id=${slide.item.id}&type=${slide.item.type}`);
+          const data = res.ok ? await res.json() : { key: null };
+          key = data.key ?? null;
+        } catch {
+          key = null;
+        }
+        trailerCache.set(id, key ?? null);
+      }
+      if (alive && key) setTrailerKey(key);
+    }, 3000);
+    return () => {
+      alive = false;
+      clearTimeout(t);
+    };
+  }, [current, slides]);
+
   if (slides.length === 0) return null;
 
   const item = slides[current].item;
@@ -91,6 +143,7 @@ export function Hero({ slides }: HeroProps) {
 
   return (
     <section
+      ref={rootRef}
       className="group/hero relative min-h-[72vh] w-full overflow-hidden md:min-h-[88vh]"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
@@ -100,7 +153,7 @@ export function Hero({ slides }: HeroProps) {
       {slides.map((s, i) => (
         <div
           key={s.item.id}
-          className="absolute inset-0 overflow-hidden transition-opacity duration-700 ease-in-out"
+          className="hero-parallax absolute inset-0 overflow-hidden transition-opacity duration-700 ease-in-out"
           style={{
             opacity: i === current ? 1 : 0,
             maskImage: 'linear-gradient(to bottom, black 0%, black 80%, transparent 100%)',
@@ -133,7 +186,7 @@ export function Hero({ slides }: HeroProps) {
       ))}
 
       {/* Content - one staggered entrance per slide */}
-      <div className="relative mx-auto flex max-w-7xl flex-col justify-end px-4 pb-20 pt-32 sm:px-6 md:pb-28">
+      <div className="hero-fade relative mx-auto flex max-w-7xl flex-col justify-end px-4 pb-20 pt-32 sm:px-6 md:pb-28">
         <div key={item.id} className="max-w-2xl [text-shadow:0_1px_14px_rgba(0,0,0,0.55)]">
           <p
             className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-accent"
@@ -173,7 +226,7 @@ export function Hero({ slides }: HeroProps) {
           >
             <Link
               href={watchHref}
-              className="inline-flex items-center gap-2 rounded-lg bg-accent px-7 py-3.5 text-sm font-semibold text-[#0A1F2B] transition hover:bg-accent-hover hover:shadow-glow-lg active:scale-95"
+              className="sheen inline-flex items-center gap-2 rounded-lg bg-accent px-7 py-3.5 text-sm font-semibold text-[#0A1F2B] transition hover:bg-accent-hover hover:shadow-glow-lg active:scale-95"
             >
               <PlayIcon />
               Watch now
@@ -188,6 +241,45 @@ export function Hero({ slides }: HeroProps) {
           </div>
         </div>
       </div>
+
+      {trailerKey && (
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 overflow-hidden transition-opacity duration-1000 ${trailerPlaying ? 'opacity-100' : 'opacity-0'}`}
+          style={{
+            maskImage: 'linear-gradient(to bottom, black 0%, black 80%, transparent 100%)',
+            WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 80%, transparent 100%)',
+          }}
+          data-lite-hide="true"
+        >
+          <iframe
+            ref={yt.ref}
+            onLoad={yt.onLoad}
+            title=""
+            tabIndex={-1}
+            src={`https://www.youtube-nocookie.com/embed/${trailerKey}?autoplay=1&mute=1&controls=0&modestbranding=1&loop=1&playlist=${trailerKey}&playsinline=1&rel=0&iv_load_policy=3&disablekb=1&enablejsapi=1`}
+            allow="autoplay; encrypted-media"
+            className="absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-full min-w-[177.78vh] -translate-x-1/2 -translate-y-1/2 scale-[1.15]"
+          />
+          <div className="absolute inset-0" style={{ background: 'linear-gradient(to right, #0B1220 0%, rgba(11,18,32,0.78) 24%, rgba(11,18,32,0.25) 46%, transparent 62%), linear-gradient(to top, #0B1220 0%, transparent 45%)' }} />
+        </div>
+      )}
+
+      {trailerKey && trailerPlaying && (
+        <button
+          type="button"
+          onClick={() => {
+            const next = !muted;
+            setMuted(next);
+            yt.command(next ? 'mute' : 'unMute');
+          }}
+          aria-label={muted ? 'Turn trailer sound on' : 'Turn trailer sound off'}
+          className="glass absolute bottom-16 right-4 z-20 flex h-11 w-11 items-center justify-center rounded-full text-ink-1 transition hover:bg-white/15 sm:right-8 md:bottom-24"
+          data-lite-hide="true"
+        >
+          {muted ? '🔇' : '🔊'}
+        </button>
+      )}
 
       {/* Left arrow */}
       {slides.length > 1 && (

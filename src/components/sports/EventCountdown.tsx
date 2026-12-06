@@ -2,9 +2,23 @@
 
 import { useEffect, useState } from 'react';
 
+function Digits({ value }: { value: number }) {
+  const s = String(value).padStart(2, '0');
+  return (
+    <span className="inline-flex gap-[0.12em]">
+      {s.split('').map((d, i) => (
+        // The key changes with the digit, so each change replays the flip.
+        <span key={`${i}-${d}`} className="flip-digit">
+          {d}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 /**
- * Live-ticking countdown to an event's start time, ppv.st-style:
- * "HH:MM:SS" when under a day away, "N days, HH:MM:SS" beyond that.
+ * Live-ticking countdown to an event's start time, shown on split-flap
+ * tiles: "HH:MM:SS" when under a day away, with a day count beyond that.
  * Client-only (needs setInterval) - the card itself stays a plain
  * component and only this small piece opts into client rendering.
  */
@@ -29,13 +43,22 @@ export function EventCountdown({ startsAt }: { startsAt: number }) {
   const hours = Math.floor((totalSeconds % 86400) / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   const seconds = totalSeconds % 60;
-  const pad = (n: number) => String(n).padStart(2, '0');
-
-  const clock = `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
 
   return (
-    <span className="tabular-nums">
-      {days > 0 ? `${days} day${days === 1 ? '' : 's'}, ${clock}` : clock}
+    <span
+      className="inline-flex items-center gap-1 align-middle"
+      aria-label={`${days} days ${hours} hours ${minutes} minutes ${seconds} seconds`}
+    >
+      {days > 0 && (
+        <span className="mr-1 text-[0.85em] font-semibold">
+          {days}d
+        </span>
+      )}
+      <Digits value={hours} />
+      <span aria-hidden="true">:</span>
+      <Digits value={minutes} />
+      <span aria-hidden="true">:</span>
+      <Digits value={seconds} />
     </span>
   );
 }

@@ -22,7 +22,7 @@ export function TopTenRow({ title = 'Top 10 This Week', items, titleAddon }: Top
           <div key={`${item.type}-${item.id}`} className="flex shrink-0 snap-start items-end">
             <span
               aria-hidden="true"
-              className="font-display pointer-events-none -mr-5 select-none text-[6.5rem] font-bold leading-[0.8] tracking-tighter text-transparent [-webkit-text-stroke:2px_rgb(var(--accent-rgb)/0.55)] sm:text-[7.5rem]"
+              className="font-display pointer-events-none -mr-5 select-none text-[6.5rem] font-bold leading-[0.8] tracking-tighter bg-gradient-to-b from-accent/40 to-transparent bg-clip-text text-transparent [-webkit-text-stroke:2px_rgb(var(--accent-rgb)/0.55)] sm:text-[7.5rem]"
             >
               {i + 1}
             </span>

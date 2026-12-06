@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { burst } from '@/lib/fx';
 import { isFavorited, toggleFavorite, type FavoriteEntry } from '@/lib/favorites-client';
 import { useToast } from '@/components/ToastProvider';
 
@@ -31,6 +32,7 @@ export function FavoriteButton({
     e.preventDefault();
     e.stopPropagation();
     const nowActive = toggleFavorite(entry);
+    if (nowActive) burst(e.currentTarget as HTMLElement);
     setActive(nowActive);
     showToast(
       nowActive ? `Saved "${entry.title}" to My List` : `Removed "${entry.title}" from My List`,

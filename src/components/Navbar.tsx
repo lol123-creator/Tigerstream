@@ -8,6 +8,7 @@ import { LiteModeToggle } from '@/components/LiteModeToggle';
 import { AuthButton } from '@/components/AuthButton';
 import { Logo } from '@/components/Logo';
 import { PaletteTrigger } from '@/components/CommandPalette';
+import { NotificationBell } from '@/components/NotificationBell';
 
 
 // Core content categories - always visible in the top bar.
@@ -21,6 +22,7 @@ const PRIMARY_LINKS = [
 // Everything else - tucked into the "More" dropdown on desktop. All
 // shown together with PRIMARY_LINKS in the single mobile menu panel.
 const MORE_LINKS = [
+  { label: 'Trailer Reel', href: '/reel', icon: 'film' },
   { label: 'Genres', href: '/genres', icon: 'grid' },
   { label: 'My List', href: '/favorites', icon: 'bookmark' },
   { label: 'Release Calendar', href: '/calendar', icon: 'history' },
@@ -272,8 +274,13 @@ export function Navbar() {
               <span className="hidden lg:inline">Surprise me</span>
             </a>
 
+            <NotificationBell />
             <LiteModeToggle />
             <AuthButton />
+          </div>
+
+          <div className="md:hidden">
+            <NotificationBell />
           </div>
 
           <button

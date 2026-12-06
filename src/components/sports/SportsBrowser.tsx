@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MatchCard } from '@/components/sports/MatchCard';
 import { useToast } from '@/components/ToastProvider';
+import { addNotification } from '@/lib/notifications';
+import { sportsWatchHref } from '@/lib/routes';
 import { dayOffset, streamStatus, type SportsListItem } from '@/lib/ppv/status';
 
 export interface SportsCategoryChip {
@@ -95,6 +97,12 @@ export function SportsBrowser({ streams, categories, serverNow, initialCategory 
     for (const s of due) {
       fired.current.add(s.id);
       showToast(`${s.name} is starting now`, 'info');
+      addNotification({
+        id: `sport-${s.id}`,
+        title: `${s.name} is starting now`,
+        body: s.category_name,
+        href: sportsWatchHref(s.id),
+      });
       if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
         try {
           new Notification('Starting now', { body: s.name });
