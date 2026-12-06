@@ -1,3 +1,4 @@
+import { rankVideos } from '@/lib/tmdb/videos';
 import {
   movies as fallbackMovies,
   tvShows as fallbackTvShows,
@@ -28,6 +29,7 @@ import type {
   TmdbTrendingResult,
   TmdbTvDetail,
   TmdbTvSummary,
+  TmdbVideo,
   TmdbSearchResult,
   TmdbPersonDetail,
   TmdbPersonCombinedCredits,
@@ -1038,4 +1040,99 @@ export async function getHiddenGems(): Promise<Movie[]> {
   } catch {
     return [];
   }
+}
+
+/** Deterministic shuffle so a given reel page is stable (cacheable) but varied. */
+function seededShuffle<T>(list: T[], seed: number): T[] {
+  const a = [...list];
+  let x = seed * 9301 + 49297;
+  for (let i = a.length - 1; i > 0; i--) {
+    x = (x * 9301 + 49297) % 233280;
+    const j = Math.floor((x / 233280) * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+export type ReelKind = 'all' | 'movie' | 'tv';
+
+/**
+ * One "page" of the Trailer Reel. Mixes trending, popular and top-rated
+ * titles, keeps only the ones that actually have a playable trailer (so
+ * the feed never shows a dead slide), and puts the trailer key on each
+ * item so the client doesn't need a second request per slide. Page N+1 is
+ * always different from page N, so the reel can keep going.
+ */
+export async function getReelBatch(
+  page: number,
+  kind: ReelKind = 'all',
+): Promise<{ items: MediaItem[]; hasMore: boolean }> {
+  if (!isTmdbEnabled()) return { items: [], hasMore: false };
+  const MAX_PAGE = 40;
+  const p = Math.min(Math.max(1, page), MAX_PAGE);
+
+  const wantMovie = kind !== 'tv';
+  const wantTv = kind !== 'movie';
+  const per = kind === 'all' ? 6 : 12;
+  const safe = <T,>(fn: () => Promise<T[]>) => fn().catch(() => [] as T[]);
+
+  const movieSources = wantMovie
+    ? [
+        safe(() => fetchTrendingMoviePage(p)),
+        safe(async () => (await getPopularMoviesPage(p)).items),
+        safe(async () =>
+          (await tmdbFetch<TmdbPaginated<TmdbMovieSummary>>('/movie/top_rated', { page: p })).results.map((m) =>
+            mapMovieSummary(m),
+          ),
+        ),
+      ]
+    : [];
+  const tvSources = wantTv
+    ? [
+        safe(() => fetchTrendingTvPage(p)),
+        safe(async () => (await getPopularTvPage(p)).items),
+        safe(async () =>
+          (await tmdbFetch<TmdbPaginated<TmdbTvSummary>>('/tv/top_rated', { page: p })).results.map((t) =>
+            mapTvSummary(t),
+          ),
+        ),
+      ]
+    : [];
+
+  const lists = await Promise.all([...movieSources, ...tvSources]);
+  const seen = new Set<string>();
+  const candidates: MediaItem[] = [];
+  lists.forEach((list, li) => {
+    for (const item of seededShuffle(list as MediaItem[], p * 31 + li).slice(0, per)) {
+      const k = `${item.type}-${item.id}`;
+      if (seen.has(k) || !item.backdrop_path || !item.poster_path) continue;
+      seen.add(k);
+      candidates.push(item);
+    }
+  });
+
+  const safeCandidates = await filterKidSafe(candidates as Movie[]);
+  const withTrailers = await Promise.all(
+    (safeCandidates as MediaItem[]).map(async (item) => {
+      try {
+        const data = await tmdbFetch<{ results: TmdbVideo[] }>(`/${item.type}/${item.id}/videos`, {
+          language: 'en-US',
+          include_video_language: 'en,null',
+        });
+        const ranked = rankVideos(data.results);
+        const best = ranked.find((v) => v.type === 'Trailer') ?? ranked.find((v) => v.type === 'Teaser');
+        return best ? ({ ...item, trailer_key: best.key } as MediaItem) : null;
+      } catch {
+        return null;
+      }
+    }),
+  );
+
+  return {
+    items: seededShuffle(
+      withTrailers.filter((x): x is MediaItem => x !== null),
+      p * 7 + 3,
+    ),
+    hasMore: p < MAX_PAGE,
+  };
 }

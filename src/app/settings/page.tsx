@@ -7,9 +7,9 @@ import { getPinStatus } from '@/lib/pin-client';
 import { PinModal } from '@/components/PinModal';
 import { LiteModeToggle } from '@/components/LiteModeToggle';
 import { PersonalizeCard } from '@/components/settings/PersonalizeCard';
+import { AvatarView } from '@/components/profiles/AvatarView';
 import {
   SUBTITLE_LANGUAGES,
-  avatarPreset,
   getActiveProfileId,
   getCachedProfiles,
   setProfileSubtitleLang,
@@ -74,7 +74,6 @@ export default function SettingsPage() {
   };
 
   const signedIn = !!email;
-  const preset = profile ? avatarPreset(profile.avatar) : null;
 
   return (
     <div className="mx-auto max-w-2xl px-4 pb-16 pt-24 sm:px-6">
@@ -88,12 +87,10 @@ export default function SettingsPage() {
       )}
 
       <Section title="Profile">
-        {signedIn && profile && preset ? (
+        {signedIn && profile ? (
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl text-2xl" style={{ backgroundColor: `${preset.color}33` }}>
-                {preset.emoji}
-              </div>
+              <AvatarView avatar={profile.avatar} className="h-12 w-12" rounded="rounded-xl" />
               <div>
                 <p className="font-medium text-white">{profile.name}{profile.isKid && <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold text-[#0A1F2B]">Kids</span>}</p>
                 <p className="text-xs text-ink-3">{email}</p>

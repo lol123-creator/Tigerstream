@@ -1,30 +1,19 @@
 import { TrailerReel } from '@/components/reel/TrailerReel';
-import { getTrendingThisWeek, getTrendingToday } from '@/lib/tmdb/service';
-import type { MediaItem } from '@/types/media';
+import { getReelBatch } from '@/lib/tmdb/service';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Trailer Reel',
-  description: 'Swipe through trailers of what’s trending, one title at a time.',
+  description: 'Swipe through trailers of what’s trending, one title at a time. It never runs out.',
 };
 
-export const revalidate = 1800;
+export const dynamic = 'force-dynamic';
 
 export default async function ReelPage() {
-  const [today, week] = await Promise.all([getTrendingToday(), getTrendingThisWeek()]);
-  const seen = new Set<string>();
-  const items: MediaItem[] = [];
-  for (const i of [...today, ...week]) {
-    const k = `${i.type}-${i.id}`;
-    if (seen.has(k) || !i.backdrop_path) continue;
-    seen.add(k);
-    items.push(i);
-    if (items.length === 16) break;
-  }
-
+  const { items, hasMore } = await getReelBatch(1, 'all');
   return (
     <div className="theme-series bg-surface">
-      <TrailerReel items={items} />
+      <TrailerReel initialItems={items} initialHasMore={hasMore} />
     </div>
   );
 }

@@ -39,6 +39,59 @@ export function avatarPreset(key: string) {
   return AVATAR_PRESETS.find((a) => a.key === key) ?? AVATAR_PRESETS[0];
 }
 
+/**
+ * An avatar is stored as one string, in one of three shapes (so no database
+ * change is needed):
+ *   "red"                      a preset key
+ *   "emoji:🐯:#ff6a00"         your own emoji on your own colour
+ *   "photo:data:image/webp;..."  a picture from your gallery or files
+ */
+export type ParsedAvatar =
+  | { kind: 'photo'; src: string }
+  | { kind: 'emoji'; emoji: string; color: string };
+
+const HEX = /^#[0-9a-f]{6}$/i;
+
+export function parseAvatar(avatar: string | null | undefined): ParsedAvatar {
+  if (avatar?.startsWith('photo:')) return { kind: 'photo', src: avatar.slice(6) };
+  if (avatar?.startsWith('emoji:')) {
+    const rest = avatar.slice(6);
+    const i = rest.lastIndexOf(':');
+    if (i > 0) {
+      const color = rest.slice(i + 1);
+      return { kind: 'emoji', emoji: rest.slice(0, i), color: HEX.test(color) ? color : '#3E63DD' };
+    }
+  }
+  const p = avatarPreset(avatar ?? '');
+  return { kind: 'emoji', emoji: p.emoji, color: p.color };
+}
+
+export const makeEmojiAvatar = (emoji: string, color: string) => `emoji:${emoji}:${color}`;
+export const makePhotoAvatar = (dataUrl: string) => `photo:${dataUrl}`;
+export const isPhotoAvatar = (avatar: string) => avatar.startsWith('photo:');
+
+export const PROFILES_CHANGED_EVENT = 'tigerstream:profiles-changed';
+
+const LOCAL_AVATAR_PREFIX = 'tigerstream:avatar-local:';
+
+function readLocalAvatar(id: string): string | null {
+  try {
+    return localStorage.getItem(LOCAL_AVATAR_PREFIX + id);
+  } catch {
+    return null;
+  }
+}
+
+function writeLocalAvatar(id: string, avatar: string | null): boolean {
+  try {
+    if (avatar) localStorage.setItem(LOCAL_AVATAR_PREFIX + id, avatar);
+    else localStorage.removeItem(LOCAL_AVATAR_PREFIX + id);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Common subtitle languages, as the display-name strings Peachify's
  *  `sub` option is confirmed to accept (it's already used with
  *  'English' hardcoded elsewhere in the codebase). */
@@ -80,6 +133,7 @@ export function setActiveProfileId(id: string) {
   } catch {
     // storage unavailable - the picker just won't remember for next time
   }
+  window.dispatchEvent(new Event(PROFILES_CHANGED_EVENT));
 }
 
 /**
@@ -120,6 +174,7 @@ function setCachedProfiles(list: Profile[]) {
   } catch {
     // best-effort cache only
   }
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(PROFILES_CHANGED_EVENT));
 }
 
 /** Reads the active profile's preferred subtitle language from the
@@ -145,7 +200,8 @@ export async function fetchProfiles(uid: string): Promise<Profile[]> {
   let list: Profile[] = (data ?? []).map((r: any) => ({
     id: r.id,
     name: r.name,
-    avatar: r.avatar,
+    // A photo that could only be saved on this device wins over the cloud copy.
+    avatar: readLocalAvatar(r.id) ?? r.avatar,
     isDefault: r.is_default,
     isKid: r.is_kid ?? false,
     subtitleLang: r.subtitle_lang || 'English',
@@ -174,16 +230,28 @@ export async function createProfile(
   try {
     const { createClient } = await import('@/lib/supabase/client');
     const supabase = createClient();
-    const { data, error } = await supabase
+    let { data, error } = await supabase
       .from('profiles')
       .insert({ user_id: uid, name, avatar, is_default: isDefault, is_kid: isKid })
       .select()
       .single();
+    let localPhoto: string | null = null;
+    if ((error || !data) && isPhotoAvatar(avatar)) {
+      // The database wouldn't take the photo (e.g. a size limit on the column):
+      // create the profile with a preset and keep the photo on this device.
+      localPhoto = avatar;
+      ({ data, error } = await supabase
+        .from('profiles')
+        .insert({ user_id: uid, name, avatar: AVATAR_PRESETS[0].key, is_default: isDefault, is_kid: isKid })
+        .select()
+        .single());
+    }
     if (error || !data) return null;
+    if (localPhoto) writeLocalAvatar(data.id, localPhoto);
     const profile: Profile = {
       id: data.id,
       name: data.name,
-      avatar: data.avatar,
+      avatar: localPhoto ?? data.avatar,
       isDefault: data.is_default,
       isKid: data.is_kid ?? false,
       subtitleLang: data.subtitle_lang || 'English',
@@ -223,8 +291,22 @@ export function renameProfile(id: string, name: string): Promise<boolean> {
   return updateProfile(id, { name });
 }
 
-export function restyleProfile(id: string, avatar: string): Promise<boolean> {
-  return updateProfile(id, { avatar });
+/** Where a new avatar ended up: the cloud (every device), only this device, or nowhere. */
+export async function restyleProfileDetailed(id: string, avatar: string): Promise<'cloud' | 'local' | 'failed'> {
+  const ok = await updateProfile(id, { avatar });
+  if (ok) {
+    writeLocalAvatar(id, null);
+    return 'cloud';
+  }
+  if (isPhotoAvatar(avatar) && writeLocalAvatar(id, avatar)) {
+    setCachedProfiles(getCachedProfiles().map((p) => (p.id === id ? { ...p, avatar } : p)));
+    return 'local';
+  }
+  return 'failed';
+}
+
+export async function restyleProfile(id: string, avatar: string): Promise<boolean> {
+  return (await restyleProfileDetailed(id, avatar)) !== 'failed';
 }
 
 export function setProfileKidMode(id: string, isKid: boolean): Promise<boolean> {

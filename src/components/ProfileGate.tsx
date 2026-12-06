@@ -6,17 +6,19 @@ import { createClient } from '@/lib/supabase/client';
 import { mergeCloudDataForProfile } from '@/lib/cloud-sync';
 import { getPinStatus } from '@/lib/pin-client';
 import { PinModal } from '@/components/PinModal';
+import { AvatarPicker } from '@/components/profiles/AvatarPicker';
+import { AvatarView } from '@/components/profiles/AvatarView';
+import { useToast } from '@/components/ToastProvider';
 import {
   AVATAR_PRESETS,
   SUBTITLE_LANGUAGES,
-  avatarPreset,
   createProfile,
   deleteProfile,
   fetchProfiles,
   getActiveProfileId,
   getCachedProfiles,
   renameProfile,
-  restyleProfile,
+  restyleProfileDetailed,
   setActiveProfileId,
   setKidModeCookie,
   setProfileKidMode,
@@ -195,16 +197,14 @@ export function ProfileGate() {
           <div className="relative mt-10 flex flex-wrap items-start justify-center gap-6 sm:gap-8">
             {uid &&
               profiles.map((p) => {
-                const preset = avatarPreset(p.avatar);
                 return (
                   <div key={p.id} className="group relative flex flex-col items-center gap-3">
                     <button
                       type="button"
                       onClick={() => chooseProfile(p)}
-                      className="relative flex h-24 w-24 items-center justify-center rounded-2xl text-3xl ring-2 ring-transparent transition group-hover:ring-white/40 sm:h-28 sm:w-28"
-                      style={{ backgroundColor: `${preset.color}33` }}
+                      className="relative flex h-24 w-24 items-center justify-center rounded-2xl ring-2 ring-transparent transition group-hover:ring-white/40 sm:h-28 sm:w-28"
                     >
-                      {preset.emoji}
+                      <AvatarView avatar={p.avatar} className="h-full w-full" rounded="rounded-2xl" />
                       {p.isKid && (
                         <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded-full bg-accent px-2 py-0.5 text-[9px] font-bold tracking-wide text-[#0A1F2B]">
                           Kids
@@ -331,6 +331,7 @@ function ProfileEditor({
   const [subtitleLang, setSubtitleLangValue] = useState(profile?.subtitleLang ?? 'English');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { showToast } = useToast();
 
   const doSave = async () => {
     if (!uid || !name.trim()) return;
@@ -340,7 +341,14 @@ function ProfileEditor({
     if (profile) {
       const results = await Promise.all([
         name !== profile.name ? renameProfile(profile.id, name.trim()) : Promise.resolve(true),
-        avatar !== profile.avatar ? restyleProfile(profile.id, avatar) : Promise.resolve(true),
+        avatar !== profile.avatar
+          ? restyleProfileDetailed(profile.id, avatar).then((where) => {
+              if (where === 'local') {
+                showToast('Photo saved on this device only (the database wouldn’t take it).', 'info');
+              }
+              return where !== 'failed';
+            })
+          : Promise.resolve(true),
         isKid !== !!profile.isKid ? setProfileKidMode(profile.id, isKid) : Promise.resolve(true),
         subtitleLang !== profile.subtitleLang ? setProfileSubtitleLang(profile.id, subtitleLang) : Promise.resolve(true),
       ]);
@@ -397,31 +405,7 @@ function ProfileEditor({
           {profile ? 'Edit Profile' : 'Add Profile'}
         </h2>
 
-        <div className="mt-8 flex justify-center">
-          <div
-            className="flex h-24 w-24 items-center justify-center rounded-2xl text-4xl"
-            style={{ backgroundColor: `${avatarPreset(avatar).color}33` }}
-          >
-            {avatarPreset(avatar).emoji}
-          </div>
-        </div>
-
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
-          {AVATAR_PRESETS.map((preset) => (
-            <button
-              key={preset.key}
-              type="button"
-              onClick={() => setAvatar(preset.key)}
-              aria-label={preset.key}
-              className={`flex h-10 w-10 items-center justify-center rounded-xl text-lg transition ${
-                avatar === preset.key ? 'ring-2 ring-accent' : 'ring-1 ring-white/10 hover:ring-white/30'
-              }`}
-              style={{ backgroundColor: `${preset.color}33` }}
-            >
-              {preset.emoji}
-            </button>
-          ))}
-        </div>
+        <AvatarPicker value={avatar} onChange={setAvatar} />
 
         <input
           value={name}

@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { setSignedInUserId, mergeCloudDataOnSignIn } from '@/lib/cloud-sync';
 import { useToast } from '@/components/ToastProvider';
+import { AvatarView } from '@/components/profiles/AvatarView';
+import { getActiveProfileId, getCachedProfiles, PROFILES_CHANGED_EVENT } from '@/lib/profiles';
 
 interface AuthButtonProps {
   /** 'nav' - compact avatar with a popup dropdown, for the desktop top bar.
@@ -27,6 +29,22 @@ export function AuthButton({ variant = 'nav', onNavigate }: AuthButtonProps) {
   const [open, setOpen] = useState(false);
   const { showToast } = useToast();
   const mergedFor = useRef<string | null>(null);
+  const [avatar, setAvatar] = useState<string | null>(null);
+
+  // Show the active profile's picture on the account button.
+  useEffect(() => {
+    const read = () => {
+      const id = getActiveProfileId();
+      setAvatar(getCachedProfiles().find((p) => p.id === id)?.avatar ?? null);
+    };
+    read();
+    window.addEventListener(PROFILES_CHANGED_EVENT, read);
+    window.addEventListener('storage', read);
+    return () => {
+      window.removeEventListener(PROFILES_CHANGED_EVENT, read);
+      window.removeEventListener('storage', read);
+    };
+  }, []);
 
   useEffect(() => {
     const supabase = createClient();
@@ -148,9 +166,9 @@ export function AuthButton({ variant = 'nav', onNavigate }: AuthButtonProps) {
         onClick={() => setOpen((o) => !o)}
         aria-label="Account menu"
         aria-expanded={open}
-        className="flex h-9 w-9 items-center justify-center rounded-full bg-accent/20 text-sm font-semibold text-accent transition hover:bg-accent/30"
+        className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-accent/20 text-sm font-semibold text-accent transition hover:bg-accent/30"
       >
-        {initial}
+        {avatar ? <AvatarView avatar={avatar} className="h-full w-full" rounded="rounded-full" /> : initial}
       </button>
 
       {open && (
