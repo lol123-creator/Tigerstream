@@ -1,4 +1,4 @@
-import { MediaCard } from '@/components/MediaCard';
+import { SearchResults } from '@/components/SearchResults';
 import { searchMedia } from '@/lib/tmdb/service';
 import type { Metadata } from 'next';
 
@@ -20,21 +20,18 @@ export default async function SearchPage({
       <h1 className="font-display mb-2 text-4xl font-bold tracking-tight md:text-5xl">Search</h1>
       {query ? (
         <p className="mb-8 text-ink-3">
-          {results.length} result{results.length !== 1 ? 's' : ''} for &ldquo;{query}
-          &rdquo;
+          {results.length} result{results.length !== 1 ? 's' : ''} for &ldquo;{query}&rdquo;. Narrow them down
+          with the filters below.
         </p>
       ) : (
-        <p className="mb-8 text-ink-3">Enter a search term in the navigation bar.</p>
+        <p className="mb-8 text-ink-3">
+          Press <kbd className="rounded border border-glass-border px-1.5 text-xs">Ctrl</kbd> +{' '}
+          <kbd className="rounded border border-glass-border px-1.5 text-xs">K</kbd> to search from anywhere.
+        </p>
       )}
 
       {results.length > 0 ? (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-          {results.map((item) => (
-            <div key={`${item.type}-${item.id}`} className="w-full">
-              <MediaCard item={item} variant="grid" />
-            </div>
-          ))}
-        </div>
+        <SearchResults items={results} />
       ) : query ? (
         <p className="text-ink-3">No titles matched your search.</p>
       ) : null}

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { fxAllowed, hasHover } from '@/lib/fx';
 import { getAudioContext, playClawSound } from '@/lib/clawSound';
+import { recordVisit } from '@/lib/achievements';
 
 export const UI_SOUNDS_KEY = 'tigerstream:ui-sounds';
 
@@ -171,9 +172,18 @@ function PageTransition() {
   );
 }
 
+/** Logs the day and section for streaks and badges. */
+function useVisitRecorder() {
+  const pathname = usePathname();
+  useEffect(() => {
+    recordVisit(pathname.split('/')[1] || 'home');
+  }, [pathname]);
+}
+
 export function Fx() {
   useGlassSpotlight();
   useUiSounds();
+  useVisitRecorder();
   return (
     <>
       <PageTransition />

@@ -179,6 +179,7 @@ export function WatchLayout({
   nextLabel = 'Next episode',
 }: WatchLayoutProps) {
   const router = useRouter();
+  const [cinema, setCinema] = useState(false);
   const [progressSynced, setProgressSynced] = useState(false);
   const [playerSource, setPlayerSource] = useState<PlayerSource>(DEFAULT_PLAYER);
   const [subtitleLang, setSubtitleLang] = useState('English');
@@ -188,6 +189,26 @@ export function WatchLayout({
   const silenceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stuckTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const firstSeenWatched = useRef<number | null>(null);
+
+  // Cinema mode: dims everything except the player. C toggles it, Esc leaves it.
+  useEffect(() => {
+    document.documentElement.dataset.cinema = cinema ? 'true' : 'false';
+    return () => {
+      document.documentElement.dataset.cinema = 'false';
+    };
+  }, [cinema]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'c' || e.key === 'C') setCinema((v) => !v);
+      else if (e.key === 'Escape') setCinema(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   // Keyboard shortcut: N jumps to the next episode (when there is one).
   useEffect(() => {
@@ -327,8 +348,29 @@ export function WatchLayout({
               </button>
             ))}
           </div>
-          <ReportBrokenButton target={target} title={title} player={playerSource} />
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setCinema((v) => !v)}
+              aria-pressed={cinema}
+              title="Dim everything except the player (C)"
+              className={`rounded-full border px-4 py-1.5 text-sm font-medium transition ${
+                cinema ? 'border-accent bg-accent/20 text-accent' : 'border-glass-border bg-white/[0.04] text-ink-2 hover:border-accent/40 hover:text-ink-1'
+              }`}
+            >
+              🎬 Cinema mode
+            </button>
+            <ReportBrokenButton target={target} title={title} player={playerSource} />
+          </div>
         </div>
+
+        {cinema && (
+          <div
+            className="fixed inset-0 z-[44] bg-black/92 animate-fadeIn"
+            onClick={() => setCinema(false)}
+            aria-hidden="true"
+          />
+        )}
 
         {stalled && (
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-400/20 bg-amber-400/[0.06] px-4 py-3">
@@ -347,6 +389,7 @@ export function WatchLayout({
           </div>
         )}
 
+        <div className={cinema ? 'relative z-[46] rounded-2xl shadow-[0_0_120px_rgb(var(--accent-rgb)/0.28)]' : ''}>
         <PlayerErrorBoundary key={`${playerSource}-${errorKey}`}>
           {playerSource === 'vidstuck' ? (
             <VidstuckPlayer
@@ -387,6 +430,7 @@ export function WatchLayout({
             />
           )}
         </PlayerErrorBoundary>
+        </div>
 
         {progressSynced && (
           <p className="mt-4 text-center text-xs text-ink-4">

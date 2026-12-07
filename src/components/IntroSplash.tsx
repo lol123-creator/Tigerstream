@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Logo } from '@/components/Logo';
 import { getAudioContext, playClawSound } from '@/lib/clawSound';
+import { bootDone } from '@/lib/boot';
 
 const SESSION_KEY = 'tigerstream:intro-shown';
 const LITE_KEY = 'tigerstream:lite-mode';
@@ -85,6 +86,7 @@ export function IntroSplash() {
       } catch {
         // ignore
       }
+      bootDone('splash');
       return;
     }
 
@@ -106,6 +108,11 @@ export function IntroSplash() {
       clearTimeout(done);
     };
   }, [finish, tryPlay]);
+
+  // The intro is on screen: it no longer needs the plain start-up cover.
+  useEffect(() => {
+    if (phase === 'showing') bootDone('splash');
+  }, [phase]);
 
   // First interaction: unlock audio (and let Esc / Enter skip).
   useEffect(() => {

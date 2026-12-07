@@ -9,6 +9,7 @@ import { PinModal } from '@/components/PinModal';
 import { AvatarPicker } from '@/components/profiles/AvatarPicker';
 import { AvatarView } from '@/components/profiles/AvatarView';
 import { useToast } from '@/components/ToastProvider';
+import { bootDone } from '@/lib/boot';
 import {
   AVATAR_PRESETS,
   SUBTITLE_LANGUAGES,
@@ -60,6 +61,12 @@ export function ProfileGate() {
   const [editing, setEditing] = useState<Profile | 'new' | null>(null);
   const [hasPin, setHasPin] = useState(false);
   const [pinRequest, setPinRequest] = useState<PinRequest>(null);
+  const [loadingProfiles, setLoadingProfiles] = useState(false);
+
+  // Tell the start-up cover as soon as the picker is up (or won't show).
+  useEffect(() => {
+    if (status === 'showing' || status === 'hidden') bootDone('gate');
+  }, [status]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -73,8 +80,10 @@ export function ProfileGate() {
     }
 
     const supabase = createClient();
-    supabase.auth.getUser().then(async ({ data }) => {
-      const userId = data.user?.id ?? null;
+    // getSession() reads the saved session on this device (no server round
+    // trip), so the picker opens straight away instead of after a network check.
+    supabase.auth.getSession().then(async ({ data }) => {
+      const userId = data.session?.user?.id ?? null;
       setUid(userId);
 
       if (alreadyChosen) {
@@ -90,9 +99,16 @@ export function ProfileGate() {
       if (userId) {
         const cached = getCachedProfiles();
         if (cached.length) setProfiles(cached);
-        const [fresh, pinStatus] = await Promise.all([fetchProfiles(userId), getPinStatus()]);
-        setProfiles(fresh);
-        setHasPin(pinStatus);
+        setLoadingProfiles(cached.length === 0);
+        setStatus('showing');
+        try {
+          const [fresh, pinStatus] = await Promise.all([fetchProfiles(userId), getPinStatus()]);
+          setProfiles(fresh);
+          setHasPin(pinStatus);
+        } finally {
+          setLoadingProfiles(false);
+        }
+        return;
       }
       setStatus('showing');
     });
@@ -195,6 +211,12 @@ export function ProfileGate() {
           </h1>
 
           <div className="relative mt-10 flex flex-wrap items-start justify-center gap-6 sm:gap-8">
+            {uid && loadingProfiles && (
+              <div className="flex flex-col items-center gap-3" aria-label="Loading profiles">
+                <div className="h-24 w-24 animate-pulse rounded-2xl bg-white/10 sm:h-28 sm:w-28" />
+                <div className="h-3 w-16 animate-pulse rounded bg-white/10" />
+              </div>
+            )}
             {uid &&
               profiles.map((p) => {
                 return (
@@ -229,7 +251,7 @@ export function ProfileGate() {
                 );
               })}
 
-            {uid && profiles.length < 5 && (
+            {uid && !loadingProfiles && profiles.length < 5 && (
               <button
                 type="button"
                 onClick={() => setEditing('new')}

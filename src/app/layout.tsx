@@ -74,7 +74,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://image.tmdb.org" />
         <link rel="preconnect" href="https://api.themoviedb.org" />
@@ -85,7 +85,7 @@ export default function RootLayout({
             flash of the full heavy UI before it switches off. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{document.documentElement.dataset.lite=localStorage.getItem('tigerstream:lite-mode')==='1'?'true':'false';}catch(e){}try{var a=JSON.parse(localStorage.getItem('tigerstream:accent-rgb')||'null');if(a){document.documentElement.style.setProperty('--accent-rgb',a[0]);document.documentElement.style.setProperty('--accent-hover-rgb',a[1]);}document.documentElement.dataset.tv=localStorage.getItem('tigerstream:tv-mode')==='1'?'true':'false';}catch(e){}`,
+            __html: `try{var d=document.documentElement,ls=localStorage,ss=sessionStorage,lite=ls.getItem('tigerstream:lite-mode')==='1';d.dataset.lite=lite?'true':'false';var red=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches,p=[];if(!lite&&!red&&!ss.getItem('tigerstream:intro-shown'))p.push('splash');if(!lite&&!ss.getItem('tigerstream:profile-selected'))p.push('gate');if(p.length){d.dataset.boot='pending';d.dataset.bootPending=p.join(',');setTimeout(function(){d.dataset.boot='ready'},7000);}}catch(e){}try{var a=JSON.parse(localStorage.getItem('tigerstream:accent-rgb')||'null');if(a){document.documentElement.style.setProperty('--accent-rgb',a[0]);document.documentElement.style.setProperty('--accent-hover-rgb',a[1]);}document.documentElement.dataset.tv=localStorage.getItem('tigerstream:tv-mode')==='1'?'true':'false';}catch(e){}`,
           }}
         />
       </head>
@@ -98,6 +98,8 @@ export default function RootLayout({
           data-lite-hide="true"
           className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(45%_40%_at_15%_10%,rgba(40,110,220,0.35),transparent_70%),radial-gradient(40%_45%_at_85%_25%,rgba(127,184,217,0.22),transparent_70%),radial-gradient(50%_45%_at_60%_90%,rgba(90,60,200,0.25),transparent_70%)]"
         />
+
+        <div id="boot-cover" aria-hidden="true" />
 
         <ToastProvider>
           <IntroSplash />

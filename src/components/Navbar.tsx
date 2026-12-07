@@ -23,6 +23,9 @@ const PRIMARY_LINKS = [
 // shown together with PRIMARY_LINKS in the single mobile menu panel.
 const MORE_LINKS = [
   { label: 'Trailer Reel', href: '/reel', icon: 'film' },
+  { label: 'Decades', href: '/decades', icon: 'history' },
+  { label: 'Poster Puzzle', href: '/play', icon: 'sparkle' },
+  { label: 'My Stats', href: '/stats', icon: 'trophy' },
   { label: 'Genres', href: '/genres', icon: 'grid' },
   { label: 'My List', href: '/favorites', icon: 'bookmark' },
   { label: 'Release Calendar', href: '/calendar', icon: 'history' },

@@ -399,16 +399,28 @@ export async function searchMedia(query: string): Promise<MediaItem[]> {
   if (!q) return [];
   if (!isTmdbEnabled()) return fallbackSearch(q);
 
-  const data = await tmdbFetch<TmdbPaginated<TmdbSearchResult>>('/search/multi', {
-    query: q,
-    include_adult: 'false',
-    page: 1,
-  });
+  const pages = await Promise.all(
+    [1, 2, 3].map((page) =>
+      tmdbFetch<TmdbPaginated<TmdbSearchResult>>('/search/multi', {
+        query: q,
+        include_adult: 'false',
+        page,
+      }).catch(() => ({ results: [] as TmdbSearchResult[] })),
+    ),
+  );
 
-  const items = data.results
+  const seen = new Set<string>();
+  const items = pages
+    .flatMap((p) => p.results)
     .map(mapSearchResult)
-    .filter((x): x is MediaItem => x != null)
-    .slice(0, 40);
+    .filter((x): x is MediaItem => {
+      if (x == null) return false;
+      const k = `${x.type}-${x.id}`;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    })
+    .slice(0, 60);
 
   return filterKidSafe(items);
 }
@@ -1135,4 +1147,57 @@ export async function getReelBatch(
     ),
     hasMore: p < MAX_PAGE,
   };
+}
+
+/** Popular movies from one decade, e.g. 1990 for the 1990s. */
+export async function getMoviesByDecade(
+  decadeStart: number,
+  page = 1,
+): Promise<{ items: Movie[]; totalPages: number }> {
+  if (!isTmdbEnabled()) return { items: [], totalPages: 1 };
+  try {
+    const kidParams = await kidDiscoverParams('movie');
+    const data = await tmdbFetch<TmdbPaginated<TmdbMovieSummary>>('/discover/movie', {
+      sort_by: 'popularity.desc',
+      'primary_release_date.gte': `${decadeStart}-01-01`,
+      'primary_release_date.lte': `${decadeStart + 9}-12-31`,
+      'vote_count.gte': 150,
+      include_adult: 'false',
+      page,
+      ...kidParams,
+    });
+    return {
+      items: await filterKidSafe(data.results.map((m) => mapMovieSummary(m))),
+      totalPages: Math.min(data.total_pages ?? 1, 500),
+    };
+  } catch {
+    return { items: [], totalPages: 1 };
+  }
+}
+
+/** Anime series with an episode airing on a given date (YYYY-MM-DD). */
+export async function getAnimeAiringOnDate(date: string): Promise<TvShow[]> {
+  if (!isTmdbEnabled()) return [];
+  try {
+    const kidParams = await kidDiscoverParams('tv');
+    const data = await tmdbFetch<TmdbPaginated<TmdbTvSummary>>('/discover/tv', {
+      ...ANIME_TV_PARAMS,
+      'air_date.gte': date,
+      'air_date.lte': date,
+      page: 1,
+      ...kidParams,
+    });
+    return data.results.map((t) => mapTvSummary(t));
+  } catch {
+    return [];
+  }
+}
+
+/** One title picked for today's poster puzzle (the same for everyone on the same day). */
+export async function getDailyPuzzleMovie(day: number): Promise<Movie | null> {
+  const pool = (await getTopRatedMovies(4)).filter((m) => m.poster_path && m.release_date);
+  if (pool.length === 0) return null;
+  // Spread picks out so neighbouring days don't feel related.
+  const pick = pool[(day * 37 + 11) % pool.length];
+  return getMovieById(pick.id);
 }

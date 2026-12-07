@@ -179,6 +179,10 @@ export default async function AnimePage({
               ))}
             </div>
 
+            <Link href="/anime/schedule" className="glass inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold text-ink-1 transition hover:border-accent/50 hover:text-accent">
+              <span aria-hidden="true">📅</span> Airing schedule
+            </Link>
+
             {tab === 'all' && (
               <div className="scrollbar-hide flex min-w-0 flex-1 gap-1.5 overflow-x-auto">
                 <Link href="/anime" className={chip(!category)}>

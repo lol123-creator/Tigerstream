@@ -587,3 +587,29 @@ html[data-lite='true'] .tilt-shine {
   60% { transform: translate(5px, 4px); }
   80% { transform: translate(-2px, 2px); }
 }
+
+/* Start-up cover: hides the page until the intro / profile picker are up. */
+#boot-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 998;
+  background: #05080f;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+html[data-boot='pending'] #boot-cover {
+  opacity: 1;
+  pointer-events: auto;
+}
+html[data-boot='pending'] {
+  overflow: hidden;
+}
+
+/* Cinema mode (watch page): hide the nav so only the player is lit. */
+html[data-cinema='true'] header,
+html[data-cinema='true'] footer {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
